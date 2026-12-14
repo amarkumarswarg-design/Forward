@@ -2,8 +2,13 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>रसीद बनाएं</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>रसीद बनाएं — Kirana Bill Maker Pro</title>
+<meta name="description" content="Kirana & Daily Shopping Receipt Maker — Voice auto-fill, PDF/Image/WhatsApp share, Budget tracker & Monthly Hisab.">
+<meta name="theme-color" content="#F0800C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧾</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Yantramanav:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -29,13 +34,13 @@
     --danger: #E63946;
     --danger-bg: #FDE6E7;
     --danger-border: #F5B8BC;
-    --shadow: rgba(214, 110, 10, 0.22);
+    --shadow: rgba(214, 110, 10, 0.18);
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
-      --bg: #201408;
-      --paper: #2c1c0e;
-      --paper-alt: #3d2810;
+      --bg: #1c1208;
+      --paper: #281a0d;
+      --paper-alt: #3a2611;
       --ink: #fbe9d0;
       --muted: #c9a97c;
       --border: #55391a;
@@ -51,13 +56,13 @@
       --danger: #f28b8f;
       --danger-bg: #3a1519;
       --danger-border: #5c2429;
-      --shadow: rgba(0,0,0,0.4);
+      --shadow: rgba(0,0,0,0.42);
     }
   }
   :root[data-theme="dark"]{
-    --bg: #201408;
-    --paper: #2c1c0e;
-    --paper-alt: #3d2810;
+    --bg: #1c1208;
+    --paper: #281a0d;
+    --paper-alt: #3a2611;
     --ink: #fbe9d0;
     --muted: #c9a97c;
     --border: #55391a;
@@ -73,7 +78,7 @@
     --danger: #f28b8f;
     --danger-bg: #3a1519;
     --danger-border: #5c2429;
-    --shadow: rgba(0,0,0,0.4);
+    --shadow: rgba(0,0,0,0.42);
   }
 
   * { box-sizing: border-box; }
@@ -82,455 +87,339 @@
     background: var(--bg);
     color: var(--ink);
     font-family: 'Yantramanav', 'Noto Sans', sans-serif;
+    -webkit-tap-highlight-color: transparent;
   }
   body {
-    padding: 0 16px 40px;
-    background-image:
-      radial-gradient(circle at 1px 1px, rgba(240,128,12,0.13) 1px, transparent 1.2px);
+    padding: 0 14px 48px;
+    background-image: radial-gradient(circle at 1px 1px, rgba(240,128,12,0.12) 1px, transparent 1.2px);
     background-size: 22px 22px;
   }
-  .wrap {
-    max-width: 640px;
-    margin: 0 auto;
-    position: relative;
-    z-index: 1;
-  }
+  .wrap { max-width: 650px; margin: 0 auto; position: relative; z-index: 1; }
 
-  /* ---------- Floating decorative dots ---------- */
-  .floating-dots {
-    position: fixed;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .floating-dots span {
-    position: absolute;
-    bottom: -40px;
-    border-radius: 50%;
-    opacity: 0;
-    animation: floatUp linear infinite;
-  }
+  /* Floating dots */
+  .floating-dots { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .floating-dots span { position: absolute; bottom: -40px; border-radius: 50%; opacity: 0; animation: floatUp linear infinite; }
   @keyframes floatUp {
-    0%   { transform: translateY(0) translateX(0); opacity: 0; }
-    8%   { opacity: .5; }
-    92%  { opacity: .5; }
-    100% { transform: translateY(-112vh) translateX(var(--drift, 24px)); opacity: 0; }
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    10% { opacity: .45; } 90% { opacity: .45; }
+    100% { transform: translateY(-112vh) translateX(var(--drift, 20px)); opacity: 0; }
   }
-  .floating-dots span:nth-child(1){ left:4%;  width:8px;  height:8px;  background:var(--primary);  animation-duration:19s; animation-delay:0s;  --drift:18px; }
-  .floating-dots span:nth-child(2){ left:14%; width:5px;  height:5px;  background:var(--accent2);  animation-duration:24s; animation-delay:2s;  --drift:-14px; }
-  .floating-dots span:nth-child(3){ left:24%; width:10px; height:10px; background:var(--danger);   animation-duration:21s; animation-delay:5s;  --drift:22px; }
-  .floating-dots span:nth-child(4){ left:33%; width:6px;  height:6px;  background:var(--primary-light); animation-duration:17s; animation-delay:1s; --drift:-20px; }
-  .floating-dots span:nth-child(5){ left:44%; width:7px;  height:7px;  background:var(--accent2);  animation-duration:26s; animation-delay:8s;  --drift:16px; }
-  .floating-dots span:nth-child(6){ left:54%; width:9px;  height:9px;  background:var(--primary);  animation-duration:20s; animation-delay:3s;  --drift:-18px; }
-  .floating-dots span:nth-child(7){ left:64%; width:5px;  height:5px;  background:var(--danger);   animation-duration:23s; animation-delay:6s;  --drift:20px; }
-  .floating-dots span:nth-child(8){ left:73%; width:8px;  height:8px;  background:var(--primary-light); animation-duration:18s; animation-delay:4s; --drift:-16px; }
-  .floating-dots span:nth-child(9){ left:83%; width:6px;  height:6px;  background:var(--accent2);  animation-duration:25s; animation-delay:7s;  --drift:14px; }
-  .floating-dots span:nth-child(10){left:91%; width:9px;  height:9px;  background:var(--primary);  animation-duration:22s; animation-delay:9s;  --drift:-22px; }
-  .floating-dots span:nth-child(11){left:8%;  width:5px;  height:5px;  background:var(--danger);   animation-duration:27s; animation-delay:11s; --drift:18px; }
-  .floating-dots span:nth-child(12){left:60%; width:6px;  height:6px;  background:var(--primary-light); animation-duration:20s; animation-delay:13s; --drift:-14px; }
-  @media (prefers-reduced-motion: reduce){
-    .floating-dots { display: none; }
-  }
+  .floating-dots span:nth-child(1){ left:5%; width:8px; height:8px; background:var(--primary); animation-duration:20s; --drift:18px; }
+  .floating-dots span:nth-child(2){ left:18%; width:5px; height:5px; background:var(--accent2); animation-duration:25s; animation-delay:2s; --drift:-14px; }
+  .floating-dots span:nth-child(3){ left:34%; width:9px; height:9px; background:var(--danger); animation-duration:22s; animation-delay:4s; --drift:20px; }
+  .floating-dots span:nth-child(4){ left:55%; width:6px; height:6px; background:var(--primary-light); animation-duration:18s; animation-delay:1s; --drift:-18px; }
+  .floating-dots span:nth-child(5){ left:75%; width:8px; height:8px; background:var(--accent2); animation-duration:24s; animation-delay:6s; --drift:15px; }
+  .floating-dots span:nth-child(6){ left:90%; width:7px; height:7px; background:var(--primary); animation-duration:21s; animation-delay:3s; --drift:-16px; }
+  @media (prefers-reduced-motion: reduce){ .floating-dots { display: none; } }
 
-  /* ---------- Masthead ---------- */
+  /* Topbar & Controls */
   .topbar {
-    height: 7px;
+    height: 6px;
     background: linear-gradient(90deg, var(--accent2), var(--primary), var(--danger), var(--primary), var(--accent2));
-    margin: 0 -16px 0;
+    margin: 0 -14px 0;
   }
-  .masthead {
-    text-align: center;
-    padding: 30px 0 24px;
-    position: relative;
+  .top-controls {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 12px 0 4px; flex-wrap: wrap;
   }
+  .ctrl-group { display: flex; gap: 6px; align-items: center; }
+  .pill-btn {
+    background: var(--paper); color: var(--ink);
+    border: 1.5px solid var(--border); border-radius: 999px;
+    padding: 6px 12px; font-family: inherit; font-size: 13px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: border-color .15s, transform .1s, background .15s;
+    box-shadow: 0 2px 6px var(--shadow);
+  }
+  .pill-btn:hover { border-color: var(--primary); }
+  .pill-btn:active { transform: scale(.97); }
+  .pill-btn.new-bill { background: var(--paper-alt); color: var(--primary-dark); border-color: var(--primary-light); }
+
+  /* Masthead */
+  .masthead { text-align: center; padding: 12px 0 18px; }
   .masthead .badge {
-    width: 60px; height: 60px;
-    border-radius: 50%;
+    width: 54px; height: 54px; border-radius: 50%;
     background: linear-gradient(135deg, var(--primary), var(--danger));
     display: flex; align-items: center; justify-content: center;
-    font-size: 28px;
-    margin: 0 auto 12px;
-    box-shadow: 0 8px 18px var(--shadow);
+    font-size: 26px; margin: 0 auto 8px; box-shadow: 0 8px 18px var(--shadow);
   }
-  .masthead h1 {
-    font-size: 30px;
-    font-weight: 900;
-    margin: 0;
-    letter-spacing: 0.5px;
-    color: var(--primary-dark);
-  }
-  .masthead .tagline {
-    font-size: 13px;
-    color: var(--muted);
-    margin-top: 3px;
-    font-weight: 500;
-  }
-  .masthead .date {
-    display: inline-block;
-    font-size: 12.5px;
-    color: var(--primary-dark);
-    background: var(--paper-alt);
-    border: 1px solid var(--border);
-    padding: 4px 14px;
-    border-radius: 20px;
-    margin-top: 12px;
-    font-weight: 700;
-  }
+  .masthead h1 { font-size: 28px; font-weight: 900; margin: 0; color: var(--primary-dark); line-height: 1.1; }
+  .masthead .tagline { font-size: 13px; color: var(--muted); margin-top: 3px; font-weight: 500; }
 
-  /* ---------- Panels ---------- */
+  /* Panels */
   .panel {
-    background: var(--paper);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--primary);
-    border-radius: 14px;
-    padding: 18px 20px;
-    margin-bottom: 18px;
-    box-shadow: 0 3px 12px var(--shadow);
+    background: var(--paper); border: 1px solid var(--border);
+    border-left: 4px solid var(--primary); border-radius: 14px;
+    padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 3px 12px var(--shadow);
   }
   .panel.panel-budget { border-left-color: var(--accent2); }
   .panel.panel-history { border-left-color: var(--danger); }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
   .panel h2 {
-    font-size: 15px;
-    font-weight: 700;
-    margin: 0 0 12px 0;
-    color: var(--primary-dark);
-    display: flex;
-    align-items: center;
-    gap: 9px;
+    font-size: 15px; font-weight: 700; margin: 0; color: var(--primary-dark);
+    display: flex; align-items: center; gap: 8px;
   }
   .panel h2 .icon-chip {
-    width: 30px; height: 30px;
-    border-radius: 9px;
+    width: 28px; height: 28px; border-radius: 8px;
     background: linear-gradient(135deg, var(--primary), var(--primary-light));
     display: flex; align-items: center; justify-content: center;
-    font-size: 15px;
-    flex-shrink: 0;
-    box-shadow: 0 3px 8px var(--shadow);
+    font-size: 14px; flex-shrink: 0; box-shadow: 0 2px 6px var(--shadow);
   }
   .panel-budget h2 { color: var(--accent2-dark); }
   .panel-budget h2 .icon-chip { background: linear-gradient(135deg, var(--accent2), #3fbdba); }
   .panel-history h2 { color: var(--danger); }
   .panel-history h2 .icon-chip { background: linear-gradient(135deg, var(--danger), #ff7a7a); }
 
-  .budget-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .budget-row label {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--ink);
-    flex-shrink: 0;
-  }
-  .budget-row .hint {
-    font-size: 11.5px;
-    color: var(--muted);
-    margin-top: 5px;
-    font-style: italic;
-  }
-
   input, select {
-    font-family: inherit;
-    font-size: 15px;
-    color: var(--ink);
-    background: var(--paper);
-    border: 1.5px solid var(--border);
-    border-radius: 9px;
-    padding: 9px 11px;
-    outline: none;
-    transition: border-color .15s ease;
-    width: 100%;
+    font-family: inherit; font-size: 15px; color: var(--ink);
+    background: var(--paper); border: 1.5px solid var(--border);
+    border-radius: 9px; padding: 9px 11px; outline: none;
+    transition: border-color .15s; width: 100%;
   }
-  input:focus, select:focus {
-    border-color: var(--primary);
-  }
+  input:focus, select:focus { border-color: var(--primary); }
   ::placeholder { color: var(--muted); opacity: .8; }
 
   .rupee-input { position: relative; flex: 1; }
   .rupee-input span {
     position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
-    color: var(--muted); font-weight: 600; font-size: 14px;
+    color: var(--muted); font-weight: 700; font-size: 14px;
   }
-  .rupee-input input { padding-left: 26px; }
+  .rupee-input input { padding-left: 25px; }
 
-  .item-form {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
+  .meta-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; margin-bottom: 10px; }
+  @media (max-width: 480px){ .meta-grid { grid-template-columns: 1fr; } }
+
+  .pay-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .pay-chip {
+    background: var(--bg); color: var(--muted); border: 1.5px solid var(--border);
+    border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; font-family: inherit; transition: .15s;
   }
-  .item-form .row2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 10px;
+  .pay-chip.active { background: var(--accent2-bg); color: var(--accent2-dark); border-color: var(--accent2); }
+
+  /* Voice Bar */
+  .voice-box {
+    background: linear-gradient(135deg, var(--accent2-bg), var(--paper-alt));
+    border: 1.5px dashed var(--accent2); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 12px;
   }
-  .field label {
-    display: block;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--muted);
-    margin-bottom: 4px;
-    text-transform: none;
+  .voice-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .voice-btn {
+    flex: 1; min-width: 170px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent2-dark));
+    color: #fff; border: none; border-radius: 10px;
+    padding: 10px 14px; font-family: inherit; font-size: 14.5px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: transform .12s, box-shadow .15s;
   }
+  .voice-btn:active { transform: scale(.98); }
+  .voice-btn.listening {
+    background: linear-gradient(135deg, var(--danger), #b91c1c);
+    animation: pulseMic 1.1s infinite;
+  }
+  @keyframes pulseMic {
+    0%,100% { box-shadow: 0 0 0 0 rgba(230,57,70,.5); }
+    50% { box-shadow: 0 0 0 10px rgba(230,57,70,0); }
+  }
+  .auto-add-lbl {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12.5px; font-weight: 700; color: var(--ink);
+    cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  .auto-add-lbl input { width: auto; margin: 0; accent-color: var(--accent2); }
+  .voice-status {
+    font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4;
+  }
+  .voice-status strong { color: var(--accent2-dark); }
+
+  /* Quick Presets */
+  .presets-row {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px;
+    margin-bottom: 10px; scrollbar-width: none;
+  }
+  .presets-row::-webkit-scrollbar { display: none; }
+  .preset-chip {
+    flex-shrink: 0; background: var(--bg); color: var(--ink);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 4px 11px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: .12s;
+  }
+  .preset-chip:hover { border-color: var(--primary); background: var(--paper-alt); }
+
+  /* Price mode switch */
+  .mode-switch {
+    display: inline-flex; background: var(--bg); border: 1.5px solid var(--border);
+    border-radius: 999px; overflow: hidden;
+  }
+  .mode-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 4px 10px; font-family: inherit; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: .15s;
+  }
+  .mode-btn.active { background: var(--primary); color: #fff; }
+
+  .item-form { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .item-form .row2 { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 9px; }
+  .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .calc-preview { font-size: 12px; color: var(--success); font-weight: 700; margin-top: -4px; display: none; }
+
   .add-btn {
-    margin-top: 4px;
     background: linear-gradient(135deg, var(--primary), var(--primary-light));
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    padding: 11px 16px;
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform .12s ease, box-shadow .12s ease;
+    color: #fff; border: none; border-radius: 10px; padding: 11px 16px;
+    font-family: inherit; font-size: 15.5px; font-weight: 700; cursor: pointer;
+    transition: transform .12s, box-shadow .12s;
   }
   .add-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px var(--shadow); }
   .add-btn:active { transform: translateY(0); }
 
   .edit-banner {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--paper-alt);
-    border: 1.5px dashed var(--primary-light);
-    border-radius: 9px;
-    padding: 8px 12px;
-    margin-bottom: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--primary-dark);
+    display: none; align-items: center; justify-content: space-between;
+    background: var(--paper-alt); border: 1.5px dashed var(--primary-light);
+    border-radius: 9px; padding: 8px 12px; margin-bottom: 10px;
+    font-size: 13px; font-weight: 700; color: var(--primary-dark);
   }
-  .edit-banner button {
-    background: none; border: none; cursor: pointer;
-    color: var(--danger); font-size: 12.5px; font-weight: 700;
-    font-family: inherit;
-  }
+  .edit-banner button { background: none; border: none; cursor: pointer; color: var(--danger); font-size: 12.5px; font-weight: 700; font-family: inherit; }
 
-  /* ---------- Receipt ---------- */
+  /* Receipt */
   .receipt-shell {
-    background: var(--paper);
-    border-radius: 14px;
-    box-shadow: 0 4px 16px var(--shadow);
-    overflow: hidden;
-    margin-bottom: 18px;
-    border: 1px solid var(--border);
+    background: var(--paper); border-radius: 14px;
+    box-shadow: 0 4px 16px var(--shadow); overflow: hidden;
+    margin-bottom: 16px; border: 1px solid var(--border);
   }
   .receipt-header {
     background: linear-gradient(135deg, var(--primary), #d9a441);
-    color: #fff;
-    text-align: center;
-    padding: 20px 20px 26px;
-    position: relative;
+    color: #fff; text-align: center; padding: 18px 18px 22px; position: relative;
   }
-  .receipt-header h2 {
-    margin: 0;
-    font-size: 24px;
-    font-weight: 900;
-    letter-spacing: .5px;
+  .receipt-header h2 { margin: 0; font-size: 23px; font-weight: 900; letter-spacing: .4px; }
+  .receipt-header .sub { font-size: 11.5px; letter-spacing: 2px; opacity: .9; margin-top: 3px; font-weight: 600; }
+  .receipt-meta-bar {
+    display: flex; justify-content: center; align-items: center; gap: 10px;
+    flex-wrap: wrap; margin-top: 9px; font-size: 12.5px; font-weight: 600;
   }
-  .receipt-header .sub {
-    font-size: 12px;
-    letter-spacing: 2px;
-    opacity: .9;
-    margin-top: 4px;
-    font-weight: 500;
+  .receipt-pay-pill {
+    background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.4);
+    padding: 2px 10px; border-radius: 999px; font-size: 11.5px;
   }
-  .receipt-header .rdate {
-    font-size: 12.5px;
-    margin-top: 10px;
-    opacity: .95;
-    font-weight: 500;
-  }
-  /* torn / perforated edge like a thermal receipt (SVG-based so it exports reliably) */
-  .tear {
-    height: 14px;
-    margin-top: -1px;
-    line-height: 0;
-  }
+  .tear { height: 14px; margin-top: -1px; line-height: 0; }
   .tear svg { display: block; }
   .scallop-bg { fill: var(--primary); }
   .scallop-cut { fill: var(--paper); }
 
-  .receipt-body { padding: 4px 20px 20px; }
-
+  .receipt-body { padding: 4px 18px 18px; }
   table.items { width: 100%; border-collapse: collapse; margin-top: 8px; }
   table.items thead th {
-    text-align: left;
-    font-size: 12.5px;
-    color: var(--muted);
-    font-weight: 700;
-    padding: 8px 6px;
-    border-bottom: 2px solid var(--border);
+    text-align: left; font-size: 12.5px; color: var(--muted); font-weight: 700;
+    padding: 8px 5px; border-bottom: 2px solid var(--border);
   }
-  table.items thead th.num, table.items tbody td.num { text-align: center; width: 28px; }
+  table.items thead th.num, table.items tbody td.num { text-align: center; width: 26px; }
   table.items thead th.price, table.items tbody td.price { text-align: right; }
-  table.items tbody td {
-    padding: 10px 6px;
-    font-size: 14.5px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: top;
-  }
+  table.items tbody td { padding: 9px 5px; font-size: 14.5px; border-bottom: 1px solid var(--border); vertical-align: top; }
   table.items tbody tr:last-child td { border-bottom: none; }
   .item-name { font-weight: 700; }
-  .qty-badge {
-    background: var(--paper-alt);
-    color: var(--primary-dark);
-    padding: 2px 9px;
-    border-radius: 10px;
-    font-size: 12.5px;
-    display: inline-block;
-  }
-  .rate-note {
-    display: block;
-    font-size: 10px;
-    color: var(--muted);
-    margin-top: 3px;
-    font-style: italic;
-  }
-  .price-tag { font-weight: 700; color: var(--primary-dark); }
+  .qty-badge { background: var(--paper-alt); color: var(--primary-dark); padding: 2px 8px; border-radius: 10px; font-size: 12px; display: inline-block; font-weight: 600; }
+  .rate-note { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; font-style: italic; }
+  .price-tag { font-weight: 700; color: var(--primary-dark); white-space: nowrap; }
   .row-actions { display: flex; gap: 2px; white-space: nowrap; }
-  .edit-btn, .remove-btn {
-    background: none; border: none; cursor: pointer;
-    font-size: 14px; padding: 4px 6px;
-    line-height: 1; border-radius: 6px;
-  }
+  .edit-btn, .remove-btn { background: none; border: none; cursor: pointer; font-size: 14px; padding: 4px 5px; line-height: 1; border-radius: 6px; }
   .edit-btn { color: var(--primary-dark); }
   .edit-btn:hover { background: var(--paper-alt); }
   .remove-btn { color: var(--danger); }
   .remove-btn:hover { background: var(--danger-bg); }
 
-  .empty-state {
-    text-align: center;
-    padding: 26px 10px;
-    color: var(--muted);
-    font-size: 14px;
-  }
-
+  .empty-state { text-align: center; padding: 24px 10px; color: var(--muted); font-size: 14px; }
   .total-row {
-    display: flex;
-    justify-content: flex-end;
-    align-items: baseline;
-    gap: 14px;
-    padding: 14px 6px 8px;
-    border-top: 2px dashed var(--border);
-    margin-top: 6px;
+    display: flex; justify-content: flex-end; align-items: baseline; gap: 14px;
+    padding: 13px 5px 6px; border-top: 2px dashed var(--border); margin-top: 6px;
   }
   .total-row .label { font-size: 15px; font-weight: 700; }
-  .total-row .value { font-size: 20px; font-weight: 900; color: var(--primary-dark); }
+  .total-row .value { font-size: 21px; font-weight: 900; color: var(--primary-dark); }
 
   .summary {
-    background: var(--paper-alt);
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 2px 18px;
-    margin-top: 10px;
+    background: var(--paper-alt); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 2px 16px; margin-top: 10px;
   }
-  .summary-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 14px;
-  }
+  .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
   .summary-row:last-child { border-bottom: none; }
   .summary-row .s-value { font-weight: 700; }
-  .remain-row {
-    background: var(--success-bg);
-    margin: 4px -18px -2px;
-    padding: 13px 18px;
-    border-radius: 0 0 10px 10px;
-    border-top: 1px solid var(--success-border);
-  }
+  .remain-row { background: var(--success-bg); margin: 4px -16px -2px; padding: 12px 16px; border-radius: 0 0 10px 10px; border-top: 1px solid var(--success-border); }
   .remain-row .s-label { font-weight: 700; color: var(--success); }
   .remain-row .s-value { color: var(--success); font-size: 18px; }
-  .over-row .s-label { color: var(--danger); }
-  .over-row .s-value { color: var(--danger); }
   .over-row { background: var(--danger-bg); border-top: 1px solid var(--danger-border); }
+  .over-row .s-label, .over-row .s-value { color: var(--danger); }
 
-  .receipt-footer {
-    text-align: center;
-    padding: 4px 0 18px;
-    color: var(--primary);
-    font-size: 14px;
-    font-weight: 700;
-  }
-  .receipt-footer .sub2 {
-    display: block; font-size: 10.5px; color: var(--muted);
-    font-weight: 400; margin-top: 3px;
-  }
+  .receipt-footer { text-align: center; padding: 8px 0 10px; color: var(--primary); font-size: 14px; font-weight: 700; }
+  .receipt-footer .sub2 { display: block; font-size: 10.5px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  .watermark { text-align: right; font-size: 10px; color: var(--muted); opacity: .6; font-style: italic; margin-top: 6px; }
 
-  .actions {
-    display: flex; gap: 10px; padding: 0 20px 20px;
+  /* Export Actions */
+  .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 0 18px 18px; }
+  @media (max-width: 440px){ .actions { grid-template-columns: 1fr 1fr; } .actions .act-wa { grid-column: span 2; } }
+  .act-btn {
+    border: none; border-radius: 10px; padding: 11px 10px;
+    font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: opacity .15s, transform .1s;
   }
-  .download-btn {
-    flex: 1;
-    background: var(--ink);
-    color: var(--bg);
-    border: none;
-    border-radius: 10px;
-    padding: 12px 16px;
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .download-btn:hover { opacity: .9; }
-  .download-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .act-btn:active { transform: scale(.98); }
+  .act-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .act-pdf { background: var(--ink); color: var(--bg); }
+  .act-img { background: var(--primary); color: #fff; }
+  .act-wa { background: #16A34A; color: #fff; }
 
-  /* ---------- History ---------- */
-  .history-item {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 12px 4px; border-bottom: 1px solid var(--border);
-    font-size: 14px;
+  /* Analytics & History */
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .stat-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 8px; text-align: center;
   }
+  .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .stat-val { font-size: 17px; font-weight: 900; color: var(--primary-dark); margin-top: 2px; }
+  .hist-tools { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .hist-tools input { flex: 1; min-width: 150px; padding: 7px 10px; font-size: 13.5px; }
+  .mini-btn {
+    background: var(--bg); color: var(--ink); border: 1.5px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; font-family: inherit; font-size: 12px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .mini-btn:hover { border-color: var(--primary); }
+
+  .history-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px 2px; border-bottom: 1px solid var(--border); font-size: 14px; }
   .history-item:last-child { border-bottom: none; }
-  .history-main { display: flex; flex-direction: column; gap: 2px; }
-  .history-date { font-weight: 700; }
+  .history-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .history-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .history-meta { font-size: 12px; color: var(--muted); }
-  .history-btns { display: flex; gap: 6px; }
+  .history-btns { display: flex; gap: 5px; flex-shrink: 0; }
   .history-btns button {
-    font-family: inherit; font-size: 12.5px; font-weight: 600;
-    border-radius: 8px; padding: 6px 10px; cursor: pointer; border: 1.5px solid var(--border);
-    background: var(--paper);
-    color: var(--ink);
+    font-family: inherit; font-size: 12px; font-weight: 700;
+    border-radius: 8px; padding: 6px 9px; cursor: pointer;
+    border: 1.5px solid var(--border); background: var(--paper); color: var(--ink);
   }
   .history-btns button.open-btn { border-color: var(--primary); color: var(--primary-dark); }
   .history-btns button.del-btn { border-color: var(--danger-border); color: var(--danger); }
 
-  .app-footer {
-    text-align: center;
-    font-size: 12px;
-    color: var(--muted);
-    padding: 6px 0 20px;
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(24px);
+    background: var(--ink); color: var(--bg); padding: 9px 18px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 700; z-index: 9999; opacity: 0; pointer-events: none;
+    transition: opacity .22s, transform .22s; box-shadow: 0 6px 20px rgba(0,0,0,.25);
+    max-width: 90vw; text-align: center;
   }
-  .app-footer strong { color: var(--primary-dark); }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  .watermark {
-    text-align: right;
-    font-size: 10px;
-    color: var(--muted);
-    opacity: .6;
-    font-style: italic;
-    margin-top: 10px;
-    padding-right: 2px;
-  }
+  .app-footer { text-align: center; font-size: 12px; color: var(--muted); padding: 6px 0 18px; }
+  .app-footer strong { color: var(--primary-dark); }
 
   @media (max-width: 420px){
     .item-form .row2 { grid-template-columns: 1fr 1fr; }
     .item-form .row2 .field:nth-child(3) { grid-column: span 2; }
   }
 
-  /* ---------- Print (PDF) ---------- */
-  @page {
-    margin: 10mm;
-  }
+  /* Print / Capture */
+  @page { margin: 10mm; }
   body.measuring .no-print { display: none !important; }
   body.measuring .receipt-shell { box-shadow: none; border: none; margin: 0; border-radius: 0; }
   @media print {
-    * {
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-      color-adjust: exact !important;
-    }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     html, body { padding: 0; margin: 0; background: #fff; height: auto; }
     .no-print { display: none !important; }
     .receipt-shell { box-shadow: none; border: none; margin: 0; border-radius: 0; }
@@ -541,72 +430,131 @@
 <body>
 <div class="floating-dots no-print" aria-hidden="true">
   <span></span><span></span><span></span><span></span><span></span><span></span>
-  <span></span><span></span><span></span><span></span><span></span><span></span>
 </div>
-<div class="topbar"></div>
+<div class="topbar no-print"></div>
+
 <div class="wrap">
+  <div class="top-controls no-print">
+    <div class="ctrl-group">
+      <button class="pill-btn" id="langToggleBtn">🌐 EN</button>
+      <button class="pill-btn" id="themeToggleBtn">🌙 Dark</button>
+    </div>
+    <button class="pill-btn new-bill" id="newBillBtn">✨ नया बिल</button>
+  </div>
 
   <div class="masthead no-print">
     <div class="badge">🧺</div>
-    <h1>रसीद बनाएं</h1>
-    <div class="tagline">अपनी खरीदारी का हिसाब आसानी से रखें</div>
-    <div class="date" id="todayDate"></div>
+    <h1 id="uiTitle">रसीद बनाएं</h1>
+    <div class="tagline" id="uiTagline">बोलकर या टाइप करके स्मार्ट खरीदारी का हिसाब रखें</div>
   </div>
 
+  <!-- RECEIPT DETAILS + BUDGET -->
   <div class="panel panel-budget no-print">
-    <h2><span class="icon-chip">💰</span> बजट (वैकल्पिक)</h2>
-    <div class="budget-row">
-      <div class="rupee-input">
-        <span>₹</span>
-        <input id="budgetInput" type="number" min="0" placeholder="जैसे 1000" inputmode="decimal">
+    <div class="panel-head">
+      <h2><span class="icon-chip">🏷️</span> <span id="uiBillInfo">बिल की जानकारी व बजट</span></h2>
+    </div>
+    <div class="meta-grid">
+      <div class="field">
+        <label id="lblBillTitle">शीर्षक / दुकान (वैकल्पिक)</label>
+        <input id="billTitleInput" type="text" placeholder="जैसे: सब्जी मंडी / राशन / दवाई">
+      </div>
+      <div class="field">
+        <label id="lblBillDate">दिनांक</label>
+        <input id="billDateInput" type="date">
       </div>
     </div>
-    <div class="hint">खाली छोड़ें तो PDF में शेष राशि नहीं दिखेगी</div>
+    <div class="meta-grid" style="margin-bottom:0;">
+      <div class="field">
+        <label id="lblBudget">बजट (वैकल्पिक)</label>
+        <div class="rupee-input">
+          <span>₹</span>
+          <input id="budgetInput" type="number" min="0" placeholder="जैसे 1000" inputmode="decimal">
+        </div>
+      </div>
+      <div class="field">
+        <label id="lblPayMode">भुगतान (Payment)</label>
+        <div class="pay-chips" id="payChips">
+          <button type="button" class="pay-chip active" data-pay="Cash">💵 Cash</button>
+          <button type="button" class="pay-chip" data-pay="UPI">📱 UPI</button>
+          <button type="button" class="pay-chip" data-pay="Card">💳 Card</button>
+        </div>
+      </div>
+    </div>
   </div>
 
+  <!-- ADD ITEM + VOICE -->
   <div class="panel no-print">
-    <h2><span class="icon-chip">🛒</span> सामान जोड़ें</h2>
-    <div class="edit-banner" id="editBanner">
-      <span>✎ आइटम में बदलाव कर रहे हैं</span>
-      <button id="cancelEditBtn">रद्द करें ✕</button>
+    <div class="panel-head">
+      <h2><span class="icon-chip">🛒</span> <span id="uiAddItem">सामान जोड़ें</span></h2>
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" id="modeTotalBtn">कुल दाम</button>
+        <button type="button" class="mode-btn" id="modeRateBtn">दर × मात्रा</button>
+      </div>
     </div>
+
+    <div class="voice-box">
+      <div class="voice-row">
+        <button type="button" class="voice-btn" id="voiceBtn">🎤 बोलकर जोड़ें</button>
+        <label class="auto-add-lbl" title="Auto-add item when name, quantity & price are all detected">
+          <input type="checkbox" id="voiceAutoAdd" checked>
+          <span id="lblAutoAdd">ऑटो जोड़ें</span>
+        </label>
+      </div>
+      <div class="voice-status" id="voiceStatus">बोलें जैसे: <strong>"2 किलो आलू 60 रुपये"</strong> या <strong>"आधा किलो प्याज 25"</strong></div>
+    </div>
+
+    <div class="presets-row" id="presetsRow"></div>
+
+    <div class="edit-banner" id="editBanner">
+      <span id="lblEditing">✎ आइटम में बदलाव कर रहे हैं</span>
+      <button type="button" id="cancelEditBtn">रद्द करें ✕</button>
+    </div>
+
     <div class="item-form">
       <div class="field">
-        <label>वस्तु का नाम</label>
+        <label id="lblItemName">वस्तु का नाम</label>
         <input id="nameInput" type="text" placeholder="जैसे आलू / Sugar / दवाई">
       </div>
       <div class="row2">
         <div class="field">
-          <label>मात्रा</label>
-          <input id="qtyInput" type="number" min="0" step="any" placeholder="जैसे 5">
+          <label id="lblQty">मात्रा</label>
+          <input id="qtyInput" type="number" min="0" step="any" placeholder="जैसे 2" inputmode="decimal">
         </div>
         <div class="field">
-          <label>इकाई</label>
+          <label id="lblUnit">इकाई</label>
           <select id="unitInput">
             <option value="kg">kg</option>
-            <option value="gm">gram</option>
+            <option value="gm">gm</option>
             <option value="piece">piece</option>
+            <option value="packet">packet</option>
             <option value="litre">litre</option>
             <option value="ml">ml</option>
+            <option value="dozen">dozen</option>
+            <option value="bottle">bottle</option>
           </select>
         </div>
         <div class="field">
-          <label>मूल्य</label>
+          <label id="lblPrice">कुल मूल्य (₹)</label>
           <div class="rupee-input">
             <span>₹</span>
-            <input id="priceInput" type="number" min="0" step="any" placeholder="जैसे 100">
+            <input id="priceInput" type="number" min="0" step="any" placeholder="जैसे 60" inputmode="decimal">
           </div>
         </div>
       </div>
-      <button class="add-btn" id="addBtn">+ जोड़ें</button>
+      <div class="calc-preview" id="calcPreview"></div>
+      <button type="button" class="add-btn" id="addBtn">+ जोड़ें</button>
     </div>
   </div>
 
+  <!-- RECEIPT PREVIEW -->
   <div class="receipt-shell" id="receiptShell">
     <div class="receipt-header">
-      <h2>खरीदारी की रसीद</h2>
-      <div class="sub">SHOPPING RECEIPT</div>
-      <div class="rdate" id="receiptDate"></div>
+      <h2 id="receiptTitle">खरीदारी की रसीद</h2>
+      <div class="sub" id="receiptSub">SHOPPING RECEIPT</div>
+      <div class="receipt-meta-bar">
+        <span id="receiptDate"></span>
+        <span class="receipt-pay-pill" id="receiptPayPill">💵 Cash</span>
+      </div>
     </div>
     <div class="tear">
       <svg viewBox="0 0 200 14" preserveAspectRatio="none" width="100%" height="14" xmlns="http://www.w3.org/2000/svg">
@@ -623,10 +571,10 @@
       <table class="items" id="itemsTable">
         <thead>
           <tr>
-            <th class="num">क्र.</th>
-            <th>वस्तु का नाम</th>
-            <th>मात्रा</th>
-            <th class="price">मूल्य</th>
+            <th class="num" id="thNum">क्र.</th>
+            <th id="thName">वस्तु का नाम</th>
+            <th id="thQty">मात्रा</th>
+            <th class="price" id="thPrice">मूल्य</th>
             <th class="no-print"></th>
           </tr>
         </thead>
@@ -635,17 +583,17 @@
       <div class="empty-state" id="emptyState">अभी तक कोई सामान नहीं जोड़ा गया</div>
 
       <div class="total-row" id="totalRow" style="display:none">
-        <span class="label">कुल योग (Total)</span>
+        <span class="label" id="lblTotal">कुल योग (Total)</span>
         <span class="value" id="totalValue">₹ 0</span>
       </div>
 
       <div class="summary" id="summaryBox" style="display:none">
         <div class="summary-row">
-          <span class="s-label">कुल बजट (Budget)</span>
+          <span class="s-label" id="lblSumBudget">कुल बजट (Budget)</span>
           <span class="s-value" id="budgetValue">₹ 0</span>
         </div>
         <div class="summary-row">
-          <span class="s-label">कुल खर्च (Total Spent)</span>
+          <span class="s-label" id="lblSumSpent">कुल खर्च (Total Spent)</span>
           <span class="s-value" id="spentValue">− ₹ 0</span>
         </div>
         <div class="summary-row remain-row" id="remainRow">
@@ -655,351 +603,841 @@
       </div>
 
       <div class="receipt-footer" id="footerNote" style="display:none">
-        धन्यवाद !
-        <span class="sub2">यह रसीद स्वतः तैयार की गई है</span>
+        <span id="txtThanks">धन्यवाद !</span>
+        <span class="sub2" id="txtAutoGen">यह रसीद स्वतः तैयार की गई है</span>
       </div>
       <div class="watermark">— Amar</div>
     </div>
+
     <div class="actions no-print">
-      <button class="download-btn" id="downloadBtn" disabled>⬇ PDF डाउनलोड करें</button>
+      <button type="button" class="act-btn act-pdf" id="downloadBtn" disabled>⬇ PDF</button>
+      <button type="button" class="act-btn act-img" id="shareImgBtn" disabled>🖼 Image</button>
+      <button type="button" class="act-btn act-wa" id="shareWaBtn" disabled>💬 WhatsApp Text</button>
     </div>
   </div>
 
+  <!-- MONTHLY ANALYTICS & HISTORY -->
   <div class="panel panel-history no-print" id="historyPanel" style="display:none">
-    <h2><span class="icon-chip">📜</span> पुरानी रसीदें</h2>
+    <div class="panel-head">
+      <h2><span class="icon-chip">📊</span> <span id="uiHistoryTitle">मासिक हिसाब व पुरानी रसीदें</span></h2>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-lbl" id="lblStatMonth">इस महीने का खर्च</div>
+        <div class="stat-val" id="statMonthVal">₹0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl" id="lblStatBills">कुल रसीदें</div>
+        <div class="stat-val" id="statBillsVal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl" id="lblStatAvg">औसत बिल</div>
+        <div class="stat-val" id="statAvgVal">₹0</div>
+      </div>
+    </div>
+    <div class="hist-tools">
+      <input type="text" id="historySearch" placeholder="रसीद या सामान खोजें...">
+      <button type="button" class="mini-btn" id="exportCsvBtn">📥 CSV</button>
+      <button type="button" class="mini-btn" id="backupBtn">💾 Backup</button>
+      <button type="button" class="mini-btn" id="restoreBtn">📂 Restore</button>
+      <input type="file" id="restoreFile" accept=".json" style="display:none;">
+    </div>
     <div id="historyList"></div>
   </div>
 
   <div class="app-footer no-print">
-    🧾 Kirana Bill Maker · Made by <strong>Amar</strong>
+    🧾 Kirana Bill Maker Pro v2 · Made by <strong>Amar</strong>
   </div>
-
 </div>
+
+<div class="toast" id="toast"></div>
 
 <script>
 (function(){
-  var HINDI_MONTHS = ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+  const HINDI_MONTHS = ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+  const ENG_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const HKEY = 'kirana_receipt_history_v1';
+  const DKEY = 'kirana_receipt_draft_v2';
+  const PREF_KEY = 'kirana_receipt_prefs_v2';
 
-  function formatDate(d){
-    return d.getDate() + " " + HINDI_MONTHS[d.getMonth()] + " " + d.getFullYear();
+  const PRESETS = {
+    hi: [
+      {n:'आलू', u:'kg'}, {n:'प्याज', u:'kg'}, {n:'टमाटर', u:'kg'}, {n:'दूध', u:'litre'},
+      {n:'आटा', u:'kg'}, {n:'चावल', u:'kg'}, {n:'चीनी', u:'kg'}, {n:'सरसों तेल', u:'litre'},
+      {n:'दाल', u:'kg'}, {n:'सब्जी', u:'kg'}, {n:'ब्रेड', u:'packet'}, {n:'दवाई', u:'piece'}
+    ],
+    en: [
+      {n:'Potato', u:'kg'}, {n:'Onion', u:'kg'}, {n:'Tomato', u:'kg'}, {n:'Milk', u:'litre'},
+      {n:'Atta', u:'kg'}, {n:'Rice', u:'kg'}, {n:'Sugar', u:'kg'}, {n:'Cooking Oil', u:'litre'},
+      {n:'Dal', u:'kg'}, {n:'Vegetables', u:'kg'}, {n:'Bread', u:'packet'}, {n:'Medicine', u:'piece'}
+    ]
+  };
+
+  const I18N = {
+    hi: {
+      title:'रसीद बनाएं', tagline:'बोलकर या टाइप करके स्मार्ट खरीदारी का हिसाब रखें',
+      newBill:'✨ नया बिल', billInfo:'बिल की जानकारी व बजट',
+      lblBillTitle:'शीर्षक / दुकान (वैकल्पिक)', phBillTitle:'जैसे: सब्जी मंडी / राशन / दवाई',
+      lblBillDate:'दिनांक', lblBudget:'बजट (वैकल्पिक)', lblPayMode:'भुगतान (Payment)',
+      addItem:'सामान जोड़ें', modeTotal:'कुल दाम', modeRate:'दर × मात्रा',
+      voiceIdle:'🎤 बोलकर जोड़ें', voiceListening:'🔴 सुन रहा हूँ... बोलें',
+      voiceHint:'बोलें जैसे: <strong>"2 किलो आलू 60 रुपये"</strong> या <strong>"आधा किलो प्याज 25"</strong>',
+      autoAdd:'ऑटो जोड़ें', editing:'✎ आइटम में बदलाव कर रहे हैं', cancelEdit:'रद्द करें ✕',
+      lblItemName:'वस्तु का नाम', phItemName:'जैसे आलू / Sugar / दवाई',
+      lblQty:'मात्रा', lblUnit:'इकाई', lblPriceTotal:'कुल मूल्य (₹)', lblPriceRate:'दर प्रति इकाई (₹)',
+      btnAdd:'+ जोड़ें', btnSaveEdit:'✓ बदलाव सेव करें',
+      defReceiptTitle:'खरीदारी की रसीद', receiptSub:'SHOPPING RECEIPT', datePrefix:'दिनांक: ',
+      thNum:'क्र.', thName:'वस्तु का नाम', thQty:'मात्रा', thPrice:'मूल्य',
+      empty:'अभी तक कोई सामान नहीं जोड़ा गया', total:'कुल योग (Total)',
+      sumBudget:'कुल बजट (Budget)', sumSpent:'कुल खर्च (Total Spent)',
+      remain:'शेष राशि (Remaining)', over:'बजट से अधिक (Over Budget)',
+      thanks:'धन्यवाद !', autoGen:'यह रसीद स्वतः तैयार की गई है',
+      histTitle:'मासिक हिसाब व पुरानी रसीदें', statMonth:'इस महीने का खर्च',
+      statBills:'कुल रसीदें', statAvg:'औसत बिल', phSearch:'रसीद या सामान खोजें...',
+      open:'खोलें', del:'हटाएं', itemsWord:'वस्तुएं', totalWord:'कुल', approx:'लगभग'
+    },
+    en: {
+      title:'Receipt Maker', tagline:'Smart daily shopping & grocery bill maker with voice input',
+      newBill:'✨ New Bill', billInfo:'Bill Details & Budget',
+      lblBillTitle:'Title / Shop (Optional)', phBillTitle:'e.g. Sabzi Mandi / Grocery / Medical',
+      lblBillDate:'Date', lblBudget:'Budget (Optional)', lblPayMode:'Payment Mode',
+      addItem:'Add Item', modeTotal:'Total ₹', modeRate:'Rate × Qty',
+      voiceIdle:'🎤 Speak to Add', voiceListening:'🔴 Listening... Speak now',
+      voiceHint:'Say e.g. <strong>"2 kg potato 60 rupees"</strong> or <strong>"500 gm onion 25"</strong>',
+      autoAdd:'Auto-Add', editing:'✎ Editing item', cancelEdit:'Cancel ✕',
+      lblItemName:'Item Name', phItemName:'e.g. Potato / Sugar / Medicine',
+      lblQty:'Qty', lblUnit:'Unit', lblPriceTotal:'Total Price (₹)', lblPriceRate:'Rate per Unit (₹)',
+      btnAdd:'+ Add Item', btnSaveEdit:'✓ Save Changes',
+      defReceiptTitle:'Shopping Receipt', receiptSub:'KIRANA & DAILY BILL', datePrefix:'Date: ',
+      thNum:'#', thName:'Item', thQty:'Qty', thPrice:'Price',
+      empty:'No items added yet', total:'Total',
+      sumBudget:'Total Budget', sumSpent:'Total Spent',
+      remain:'Remaining', over:'Over Budget',
+      thanks:'Thank You!', autoGen:'Auto-generated digital receipt',
+      histTitle:'Monthly Spend & Past Receipts', statMonth:'This Month',
+      statBills:'Total Bills', statAvg:'Avg Bill', phSearch:'Search receipt or item...',
+      open:'Open', del:'Delete', itemsWord:'items', totalWord:'Total', approx:'~'
+    }
+  };
+
+  let prefs = { lang: 'hi', theme: null };
+  try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); if (p.lang) prefs.lang = p.lang; if (p.theme) prefs.theme = p.theme; } catch(e){}
+
+  let items = [];
+  let editIndex = null;
+  let priceMode = 'total'; // 'total' | 'rate'
+  let payMode = 'Cash';
+
+  const $ = id => document.getElementById(id);
+  const nameInput = $('nameInput'), qtyInput = $('qtyInput'), unitInput = $('unitInput'), priceInput = $('priceInput');
+  const addBtn = $('addBtn'), budgetInput = $('budgetInput'), billTitleInput = $('billTitleInput'), billDateInput = $('billDateInput');
+  const downloadBtn = $('downloadBtn'), shareImgBtn = $('shareImgBtn'), shareWaBtn = $('shareWaBtn');
+  const editBanner = $('editBanner'), cancelEditBtn = $('cancelEditBtn'), calcPreview = $('calcPreview');
+
+  function todayISO(){
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
   }
-  function shortDate(d){
-    var dd = String(d.getDate()).padStart(2,'0');
-    var mm = String(d.getMonth()+1).padStart(2,'0');
-    return dd + "-" + mm + "-" + d.getFullYear();
+  function formatDateDisplay(isoStr){
+    const parts = (isoStr || todayISO()).split('-');
+    const y = parseInt(parts[0],10), m = parseInt(parts[1],10)-1, day = parseInt(parts[2],10);
+    if (isNaN(y) || isNaN(m) || isNaN(day)) return isoStr;
+    return prefs.lang === 'hi' ? (day + ' ' + HINDI_MONTHS[m] + ' ' + y) : (day + ' ' + ENG_MONTHS[m] + ' ' + y);
+  }
+  function shortDate(isoStr){
+    const p = (isoStr || todayISO()).split('-');
+    return p.length === 3 ? (p[2] + '-' + p[1] + '-' + p[0]) : todayISO();
   }
 
-  var todayStr = formatDate(new Date());
-  document.getElementById('todayDate').textContent = todayStr;
-  document.getElementById('receiptDate').textContent = "दिनांक: " + todayStr;
-
-  var items = [];
-  var editIndex = null;
-
-  var nameInput = document.getElementById('nameInput');
-  var qtyInput = document.getElementById('qtyInput');
-  var unitInput = document.getElementById('unitInput');
-  var priceInput = document.getElementById('priceInput');
-  var addBtn = document.getElementById('addBtn');
-  var budgetInput = document.getElementById('budgetInput');
-  var downloadBtn = document.getElementById('downloadBtn');
-  var editBanner = document.getElementById('editBanner');
-  var cancelEditBtn = document.getElementById('cancelEditBtn');
-
-  function unitLabel(qty, unit){
-    if (unit === 'piece') return qty + " piece";
-    return qty + " " + unit;
+  let toastTimer;
+  function showToast(msg){
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
   }
 
+  function fmt(n){ return (Math.round(n * 100) / 100).toLocaleString('en-IN'); }
+  function escapeHtml(s){ const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+  /* ---------- Theme & Language ---------- */
+  function applyTheme(){
+    if (prefs.theme) document.documentElement.setAttribute('data-theme', prefs.theme);
+    else document.documentElement.removeAttribute('data-theme');
+    const isDark = prefs.theme === 'dark' || (!prefs.theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    $('themeToggleBtn').textContent = isDark ? '☀️ Light' : '🌙 Dark';
+  }
+  function applyLang(){
+    const t = I18N[prefs.lang];
+    document.documentElement.lang = prefs.lang;
+    $('langToggleBtn').textContent = prefs.lang === 'hi' ? '🌐 EN' : '🌐 हिंदी';
+    $('uiTitle').textContent = t.title;
+    $('uiTagline').textContent = t.tagline;
+    $('newBillBtn').textContent = t.newBill;
+    $('uiBillInfo').textContent = t.billInfo;
+    $('lblBillTitle').textContent = t.lblBillTitle;
+    billTitleInput.placeholder = t.phBillTitle;
+    $('lblBillDate').textContent = t.lblBillDate;
+    $('lblBudget').textContent = t.lblBudget;
+    $('lblPayMode').textContent = t.lblPayMode;
+    $('uiAddItem').textContent = t.addItem;
+    $('modeTotalBtn').textContent = t.modeTotal;
+    $('modeRateBtn').textContent = t.modeRate;
+    if (!isListening) $('voiceBtn').textContent = t.voiceIdle;
+    $('voiceStatus').innerHTML = t.voiceHint;
+    $('lblAutoAdd').textContent = t.autoAdd;
+    $('lblEditing').textContent = t.editing;
+    cancelEditBtn.textContent = t.cancelEdit;
+    $('lblItemName').textContent = t.lblItemName;
+    nameInput.placeholder = t.phItemName;
+    $('lblQty').textContent = t.lblQty;
+    $('lblUnit').textContent = t.lblUnit;
+    $('lblPrice').textContent = priceMode === 'rate' ? t.lblPriceRate : t.lblPriceTotal;
+    addBtn.textContent = editIndex !== null ? t.btnSaveEdit : t.btnAdd;
+    $('receiptSub').textContent = t.receiptSub;
+    $('thNum').textContent = t.thNum;
+    $('thName').textContent = t.thName;
+    $('thQty').textContent = t.thQty;
+    $('thPrice').textContent = t.thPrice;
+    $('emptyState').textContent = t.empty;
+    $('lblTotal').textContent = t.total;
+    $('lblSumBudget').textContent = t.sumBudget;
+    $('lblSumSpent').textContent = t.sumSpent;
+    $('txtThanks').textContent = t.thanks;
+    $('txtAutoGen').textContent = t.autoGen;
+    $('uiHistoryTitle').textContent = t.histTitle;
+    $('lblStatMonth').textContent = t.statMonth;
+    $('lblStatBills').textContent = t.statBills;
+    $('lblStatAvg').textContent = t.statAvg;
+    $('historySearch').placeholder = t.phSearch;
+    renderPresets();
+    render();
+    renderHistory();
+  }
+
+  function savePrefs(){ try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch(e){} }
+  $('langToggleBtn').addEventListener('click', () => { prefs.lang = prefs.lang === 'hi' ? 'en' : 'hi'; savePrefs(); applyLang(); });
+  $('themeToggleBtn').addEventListener('click', () => {
+    const isDark = prefs.theme === 'dark' || (!prefs.theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    prefs.theme = isDark ? 'light' : 'dark';
+    savePrefs(); applyTheme();
+  });
+
+  function renderPresets(){
+    const row = $('presetsRow');
+    row.innerHTML = PRESETS[prefs.lang].map(p =>
+      `<button type="button" class="preset-chip" data-n="${escapeHtml(p.n)}" data-u="${p.u}">${escapeHtml(p.n)}</button>`
+    ).join('');
+    row.querySelectorAll('.preset-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        nameInput.value = btn.getAttribute('data-n');
+        unitInput.value = btn.getAttribute('data-u');
+        qtyInput.focus();
+      });
+    });
+  }
+
+  /* ---------- Payment & Price Mode ---------- */
+  $('payChips').querySelectorAll('.pay-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      payMode = btn.getAttribute('data-pay');
+      $('payChips').querySelectorAll('.pay-chip').forEach(b => b.classList.toggle('active', b === btn));
+      saveDraft(); render();
+    });
+  });
+
+  function setPriceMode(m){
+    priceMode = m;
+    $('modeTotalBtn').classList.toggle('active', m === 'total');
+    $('modeRateBtn').classList.toggle('active', m === 'rate');
+    const t = I18N[prefs.lang];
+    $('lblPrice').textContent = m === 'rate' ? t.lblPriceRate : t.lblPriceTotal;
+    updateCalcPreview();
+  }
+  $('modeTotalBtn').addEventListener('click', () => setPriceMode('total'));
+  $('modeRateBtn').addEventListener('click', () => setPriceMode('rate'));
+
+  function computeEffectivePrice(qty, unit, rawPrice){
+    if (priceMode !== 'rate') return rawPrice;
+    // In rate mode, if unit is gm or ml, rate is per kg / per litre when qty >= 10, else direct multiply
+    if ((unit === 'gm' || unit === 'ml') && qty >= 10) return Math.round((rawPrice * (qty / 1000)) * 100) / 100;
+    return Math.round((rawPrice * qty) * 100) / 100;
+  }
+  function updateCalcPreview(){
+    if (priceMode !== 'rate'){ calcPreview.style.display = 'none'; return; }
+    const q = parseFloat(qtyInput.value), p = parseFloat(priceInput.value), u = unitInput.value;
+    if (q > 0 && p >= 0 && !isNaN(p)){
+      const tot = computeEffectivePrice(q, u, p);
+      const unitNote = ((u === 'gm' || u === 'ml') && q >= 10) ? (u === 'gm' ? '/kg' : '/litre') : ('/' + u);
+      calcPreview.textContent = `= ₹ ${fmt(tot)} (${q} ${u} × ₹${fmt(p)}${unitNote})`;
+      calcPreview.style.display = 'block';
+    } else {
+      calcPreview.style.display = 'none';
+    }
+  }
+  [qtyInput, priceInput, unitInput].forEach(el => el.addEventListener('input', updateCalcPreview));
+
+  /* ---------- Hindi + English Smart Voice Parser ---------- */
+  function parseSpokenItem(rawText){
+    if (!rawText) return null;
+    // 1. Normalize Devanagari digits to ASCII 0-9
+    const devMap = {'०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9'};
+    let s = rawText.replace(/[०-९]/g, ch => devMap[ch]).toLowerCase().trim();
+    s = s.replace(/,/g, ' ').replace(/\s+/g, ' ');
+
+    // 2. Replace common Hindi fractions & number words
+    const wordNums = [
+      [/\b(डेढ़|डेढ़|dedh)\b/g, '1.5'],
+      [/\b(ढाई|dhai)\b/g, '2.5'],
+      [/\b(सवा|sava|sawa)\b/g, '1.25'],
+      [/\b(आधा|aadha|adha|half)\b/g, '0.5'],
+      [/\b(पाव भर|पाव|pav|pao)\b/g, '250 gm'],
+      [/\b(एक|ek|one)\b/g, '1'],
+      [/\b(दो|do|two)\b/g, '2'],
+      [/\b(तीन|teen|three)\b/g, '3'],
+      [/\b(चार|char|four)\b/g, '4'],
+      [/\b(पांच|पाँच|panch|paanch|five)\b/g, '5'],
+      [/\b(छह|छः|cheh|chhah|six)\b/g, '6'],
+      [/\b(सात|saat|seven)\b/g, '7'],
+      [/\b(आठ|aath|eight)\b/g, '8'],
+      [/\b(नौ|nau|nine)\b/g, '9'],
+      [/\b(दस|das|ten)\b/g, '10']
+    ];
+    wordNums.forEach(([re, rep]) => { s = s.replace(re, rep); });
+    // Handle Hindi words without ASCII word boundaries (Devanagari doesn't match \b reliably)
+    const devWords = [
+      ['डेढ़','1.5'], ['डेढ़','1.5'], ['ढाई','2.5'], ['सवा','1.25'],
+      ['आधा','0.5'], ['पाव भर','250 gm'], ['पाव','250 gm'],
+      ['एक','1'], ['दो','2'], ['तीन','3'], ['चार','4'], ['पांच','5'], ['पाँच','5'],
+      ['छह','6'], ['छः','6'], ['सात','7'], ['आठ','8'], ['नौ','9'], ['दस','10']
+    ];
+    devWords.forEach(([w, rep]) => {
+      s = s.replace(new RegExp('(^|\\s)' + w + '(?=\\s|$)', 'g'), '$1' + rep);
+    });
+
+    // 3. Detect price explicitly marked with rupees/rs/₹
+    let price = null;
+    const pricePatterns = [
+      /(?:₹|rs\.?|rupees?|rupaye?|rupaiye?|रुपये|रुपए|रुपया|रु\.?)\s*(\d+(?:\.\d+)?)/i,
+      /(\d+(?:\.\d+)?)\s*(?:₹|rs\.?|rupees?|rupaye?|rupaiye?|रुपये|रुपए|रुपया|रु\.?)(?=\s|$)/i
+    ];
+    for (const re of pricePatterns){
+      const m = s.match(re);
+      if (m){
+        price = parseFloat(m[1]);
+        s = s.replace(m[0], ' ');
+        break;
+      }
+    }
+
+    // 4. Detect quantity + unit
+    const unitAliases = [
+      { re: /(\d+(?:\.\d+)?)\s*(?:kg|kilo|kilos|kilogram|किलो|किग्रा|केजी)(?=\s|$)/i, unit: 'kg' },
+      { re: /(\d+(?:\.\d+)?)\s*(?:gm|gms|g|gram|grams|ग्राम)(?=\s|$)/i, unit: 'gm' },
+      { re: /(\d+(?:\.\d+)?)\s*(?:litre|litres|liter|liters|ltr|l|लीटर|लिटर)(?=\s|$)/i, unit: 'litre' },
+      { re: /(\d+(?:\.\d+)?)\s*(?:ml|मिली|एमएल)(?=\s|$)/i, unit: 'ml' },
+      { re: /(\d+(?:\.\d+)?)\s*(?:packet|packets|pkt|पैकेट)(?=\s|$)/i, unit: 'packet' },
+      { re: /(\d+(?:\.\d+)?)\s*(?:dozen|darjan|दर्जन)(?=\s|$)/i, unit: 'dozen' },
+      { re: /(\d+(?:\.\d+)?)\s*(?:bottle|bottles|बोतल)(?=\s|$)/i, unit: 'bottle' },
+      { re: /(\d+(?:\.\d+)?)\s*(?:piece|pieces|pcs|pc|पीस|नग)(?=\s|$)/i, unit: 'piece' }
+    ];
+    let qty = null, unit = 'kg';
+    for (const ua of unitAliases){
+      const m = s.match(ua.re);
+      if (m){
+        qty = parseFloat(m[1]);
+        unit = ua.unit;
+        s = s.replace(m[0], ' ');
+        break;
+      }
+    }
+
+    // 5. Remaining bare numbers: if price is missing, last number is price; if qty is missing, first remaining number is qty
+    const nums = [];
+    s = s.replace(/\d+(?:\.\d+)?/g, m => { nums.push(parseFloat(m)); return ' '; });
+    if (price === null && nums.length > 0){
+      price = nums.pop();
+    }
+    if (qty === null){
+      if (nums.length > 0){ qty = nums.shift(); unit = 'piece'; }
+      else { qty = 1; unit = 'piece'; }
+    }
+
+    // 6. Clean filler words from remaining item name
+    const fillers = ['का','की','के','में','को','और','ka','ki','ke','of','for','at','rupees','rupaye','rs'];
+    let words = s.split(/\s+/).filter(w => w && !fillers.includes(w) && !/^[₹.,\-]+$/.test(w));
+    let name = words.join(' ').trim();
+    if (name) name = name.charAt(0).toUpperCase() + name.slice(1);
+
+    return { name, qty, unit, price };
+  }
+
+  // Expose parser for verification
+  window.__parseSpokenItem = parseSpokenItem;
+
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let isListening = false;
+
+  $('voiceBtn').addEventListener('click', () => {
+    if (!SpeechRec){
+      showToast(prefs.lang === 'hi' ? 'इस ब्राउज़र में Voice Input सपोर्ट नहीं है (Chrome इस्तेमाल करें)' : 'Voice input not supported here. Use Chrome.');
+      return;
+    }
+    if (isListening && recognition){ recognition.stop(); return; }
+    recognition = new SpeechRec();
+    recognition.lang = prefs.lang === 'hi' ? 'hi-IN' : 'en-IN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      isListening = true;
+      $('voiceBtn').classList.add('listening');
+      $('voiceBtn').textContent = I18N[prefs.lang].voiceListening;
+    };
+    recognition.onend = () => {
+      isListening = false;
+      $('voiceBtn').classList.remove('listening');
+      $('voiceBtn').textContent = I18N[prefs.lang].voiceIdle;
+    };
+    recognition.onerror = (e) => {
+      $('voiceStatus').innerHTML = prefs.lang === 'hi'
+        ? `⚠️ आवाज़ साफ नहीं मिली (${e.error}) — दोबारा बोलें`
+        : `⚠️ Could not hear clearly (${e.error}) — try again`;
+    };
+    recognition.onresult = (e) => {
+      const transcript = e.results[0][0].transcript;
+      const parsed = parseSpokenItem(transcript);
+      if (!parsed){ return; }
+      if (parsed.name) nameInput.value = parsed.name;
+      if (parsed.qty) qtyInput.value = parsed.qty;
+      if (parsed.unit) unitInput.value = parsed.unit;
+      if (parsed.price !== null && !isNaN(parsed.price)) priceInput.value = parsed.price;
+      updateCalcPreview();
+
+      $('voiceStatus').innerHTML = (prefs.lang === 'hi' ? 'सुना गया: ' : 'Heard: ') + `<strong>"${escapeHtml(transcript)}"</strong>`;
+
+      if ($('voiceAutoAdd').checked && parsed.name && parsed.qty > 0 && parsed.price !== null && parsed.price >= 0){
+        addCurrentItem();
+        showToast(prefs.lang === 'hi' ? `✓ "${parsed.name}" जुड़ गया!` : `✓ Added "${parsed.name}"!`);
+      } else {
+        showToast(prefs.lang === 'hi' ? '✓ फॉर्म भर गया — चेक करके जोड़ें' : '✓ Form filled — review & add');
+        if (!parsed.name) nameInput.focus();
+        else if (parsed.price === null) priceInput.focus();
+      }
+    };
+    recognition.start();
+  });
+
+  /* ---------- Receipt Logic & Auto-Save Draft ---------- */
+  function saveDraft(){
+    try {
+      localStorage.setItem(DKEY, JSON.stringify({
+        title: billTitleInput.value,
+        date: billDateInput.value,
+        budget: budgetInput.value,
+        payMode: payMode,
+        items: items
+      }));
+    } catch(e){}
+  }
+  function loadDraft(){
+    try {
+      const raw = localStorage.getItem(DKEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d.title) billTitleInput.value = d.title;
+      if (d.date) billDateInput.value = d.date;
+      if (d.budget) budgetInput.value = d.budget;
+      if (d.payMode){
+        payMode = d.payMode;
+        $('payChips').querySelectorAll('.pay-chip').forEach(b => b.classList.toggle('active', b.getAttribute('data-pay') === payMode));
+      }
+      if (Array.isArray(d.items)) items = d.items;
+    } catch(e){}
+  }
+
+  function unitLabel(qty, unit){ return qty + ' ' + unit; }
   function perUnitNote(qty, unit, price){
-    qty = parseFloat(qty);
-    price = parseFloat(price);
+    qty = parseFloat(qty); price = parseFloat(price);
     if (!qty || qty <= 0) return null;
-    if (unit === 'piece') return null;
-    var rate, label;
-    if (unit === 'kg'){ rate = price / qty; label = "kg"; }
-    else if (unit === 'gm'){ rate = price / (qty/1000); label = "kg"; }
-    else if (unit === 'litre'){ rate = price / qty; label = "litre"; }
-    else if (unit === 'ml'){ rate = price / (qty/1000); label = "litre"; }
+    let rate, label;
+    if (unit === 'kg'){ rate = price / qty; label = 'kg'; }
+    else if (unit === 'gm'){ rate = price / (qty/1000); label = 'kg'; }
+    else if (unit === 'litre'){ rate = price / qty; label = 'litre'; }
+    else if (unit === 'ml'){ rate = price / (qty/1000); label = 'litre'; }
+    else if (unit === 'dozen'){ rate = price / qty; label = 'dozen'; }
     else return null;
     if (!isFinite(rate)) return null;
-    var r = rate % 1 === 0 ? rate.toFixed(0) : rate.toFixed(2);
-    return "लगभग ₹" + r + "/" + label;
+    const r = rate % 1 === 0 ? rate.toFixed(0) : rate.toFixed(2);
+    return I18N[prefs.lang].approx + ' ₹' + r + '/' + label;
   }
 
   function render(){
-    var body = document.getElementById('itemsBody');
-    var empty = document.getElementById('emptyState');
-    var totalRow = document.getElementById('totalRow');
-    var summaryBox = document.getElementById('summaryBox');
-    var footerNote = document.getElementById('footerNote');
+    const t = I18N[prefs.lang];
+    const body = $('itemsBody'), empty = $('emptyState'), totalRow = $('totalRow'), summaryBox = $('summaryBox'), footerNote = $('footerNote');
+
+    const customTitle = billTitleInput.value.trim();
+    $('receiptTitle').textContent = customTitle || t.defReceiptTitle;
+    $('receiptDate').textContent = t.datePrefix + formatDateDisplay(billDateInput.value || todayISO());
+    const payIcons = { Cash: '💵 Cash', UPI: '📱 UPI', Card: '💳 Card' };
+    $('receiptPayPill').textContent = payIcons[payMode] || payMode;
 
     body.innerHTML = '';
-    if (items.length === 0){
+    const hasItems = items.length > 0;
+    downloadBtn.disabled = !hasItems;
+    shareImgBtn.disabled = !hasItems;
+    shareWaBtn.disabled = !hasItems;
+
+    if (!hasItems){
       empty.style.display = 'block';
       totalRow.style.display = 'none';
       summaryBox.style.display = 'none';
       footerNote.style.display = 'none';
-      downloadBtn.disabled = true;
       return;
     }
     empty.style.display = 'none';
     totalRow.style.display = 'flex';
     footerNote.style.display = 'block';
-    downloadBtn.disabled = false;
 
-    var total = 0;
-    items.forEach(function(it, i){
+    let total = 0;
+    items.forEach((it, i) => {
       total += it.price;
-      var note = perUnitNote(it.qty, it.unit, it.price);
-      var tr = document.createElement('tr');
+      const note = perUnitNote(it.qty, it.unit, it.price);
+      const tr = document.createElement('tr');
       tr.innerHTML =
-        '<td class="num">' + (i+1) + '</td>' +
-        '<td class="item-name">' + escapeHtml(it.name) + '</td>' +
-        '<td><span class="qty-badge">' + escapeHtml(unitLabel(it.qty, it.unit)) + '</span>' +
-          (note ? '<span class="rate-note">' + note + '</span>' : '') +
-        '</td>' +
-        '<td class="price price-tag">₹ ' + fmt(it.price) + '</td>' +
-        '<td class="no-print"><div class="row-actions">' +
-          '<button class="edit-btn" data-i="' + i + '" title="बदलें">✎</button>' +
-          '<button class="remove-btn" data-i="' + i + '" title="हटाएं">✕</button>' +
-        '</div></td>';
+        `<td class="num">${i+1}</td>` +
+        `<td class="item-name">${escapeHtml(it.name)}</td>` +
+        `<td><span class="qty-badge">${escapeHtml(unitLabel(it.qty, it.unit))}</span>${note ? `<span class="rate-note">${note}</span>` : ''}</td>` +
+        `<td class="price price-tag">₹ ${fmt(it.price)}</td>` +
+        `<td class="no-print"><div class="row-actions">` +
+          `<button type="button" class="edit-btn" data-i="${i}" title="Edit">✎</button>` +
+          `<button type="button" class="remove-btn" data-i="${i}" title="Remove">✕</button>` +
+        `</div></td>`;
       body.appendChild(tr);
     });
 
-    document.getElementById('totalValue').textContent = '₹ ' + fmt(total);
+    $('totalValue').textContent = '₹ ' + fmt(total);
 
-    var budget = parseFloat(budgetInput.value);
+    const budget = parseFloat(budgetInput.value);
     if (budget && budget > 0){
       summaryBox.style.display = 'block';
-      document.getElementById('budgetValue').textContent = '₹ ' + fmt(budget);
-      document.getElementById('spentValue').textContent = '− ₹ ' + fmt(total);
-      var remain = budget - total;
-      var remainRow = document.getElementById('remainRow');
-      var remainLabel = document.getElementById('remainLabel');
-      var remainValue = document.getElementById('remainValue');
+      $('budgetValue').textContent = '₹ ' + fmt(budget);
+      $('spentValue').textContent = '− ₹ ' + fmt(total);
+      const remain = budget - total;
+      const remainRow = $('remainRow'), remainLabel = $('remainLabel'), remainValue = $('remainValue');
       if (remain < 0){
         remainRow.className = 'summary-row remain-row over-row';
-        remainLabel.textContent = 'बजट से अधिक (Over Budget)';
+        remainLabel.textContent = t.over;
         remainValue.textContent = '₹ ' + fmt(Math.abs(remain));
       } else {
         remainRow.className = 'summary-row remain-row';
-        remainLabel.textContent = 'शेष राशि (Remaining)';
+        remainLabel.textContent = t.remain;
         remainValue.textContent = '₹ ' + fmt(remain);
       }
     } else {
       summaryBox.style.display = 'none';
     }
 
-    Array.prototype.forEach.call(body.querySelectorAll('.remove-btn'), function(btn){
-      btn.addEventListener('click', function(){
-        var i = parseInt(btn.getAttribute('data-i'), 10);
+    body.querySelectorAll('.remove-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.getAttribute('data-i'), 10);
         items.splice(i, 1);
         if (editIndex === i) exitEditMode();
         else if (editIndex !== null && i < editIndex) editIndex--;
-        render();
+        saveDraft(); render();
       });
     });
-    Array.prototype.forEach.call(body.querySelectorAll('.edit-btn'), function(btn){
-      btn.addEventListener('click', function(){
-        enterEditMode(parseInt(btn.getAttribute('data-i'), 10));
-      });
+    body.querySelectorAll('.edit-btn').forEach(btn => {
+      btn.addEventListener('click', () => enterEditMode(parseInt(btn.getAttribute('data-i'), 10)));
     });
   }
 
   function enterEditMode(i){
-    var it = items[i];
+    const it = items[i];
     editIndex = i;
-    nameInput.value = it.name;
-    qtyInput.value = it.qty;
-    unitInput.value = it.unit;
-    priceInput.value = it.price;
-    addBtn.textContent = '✓ बदलाव सेव करें';
+    setPriceMode('total');
+    nameInput.value = it.name; qtyInput.value = it.qty; unitInput.value = it.unit; priceInput.value = it.price;
+    addBtn.textContent = I18N[prefs.lang].btnSaveEdit;
     editBanner.style.display = 'flex';
     nameInput.focus();
   }
-
   function exitEditMode(){
     editIndex = null;
-    nameInput.value = ''; qtyInput.value = ''; unitInput.value = 'kg'; priceInput.value = '';
-    addBtn.textContent = '+ जोड़ें';
+    nameInput.value = ''; qtyInput.value = ''; priceInput.value = '';
+    addBtn.textContent = I18N[prefs.lang].btnAdd;
     editBanner.style.display = 'none';
+    calcPreview.style.display = 'none';
   }
-
   cancelEditBtn.addEventListener('click', exitEditMode);
 
-  function fmt(n){
-    n = Math.round(n * 100) / 100;
-    return n.toLocaleString('en-IN');
-  }
-  function escapeHtml(s){
-    var d = document.createElement('div');
-    d.textContent = s;
-    return d.innerHTML;
-  }
-
-  addBtn.addEventListener('click', function(){
-    var name = nameInput.value.trim();
-    var qty = parseFloat(qtyInput.value);
-    var unit = unitInput.value;
-    var price = parseFloat(priceInput.value);
+  function addCurrentItem(){
+    const name = nameInput.value.trim();
+    const qty = parseFloat(qtyInput.value);
+    const unit = unitInput.value;
+    const rawPrice = parseFloat(priceInput.value);
     if (!name){ nameInput.focus(); return; }
     if (!qty || qty <= 0){ qtyInput.focus(); return; }
-    if (isNaN(price) || price < 0){ priceInput.focus(); return; }
+    if (isNaN(rawPrice) || rawPrice < 0){ priceInput.focus(); return; }
+    const finalPrice = computeEffectivePrice(qty, unit, rawPrice);
+
     if (editIndex !== null){
-      items[editIndex] = { name: name, qty: qty, unit: unit, price: price };
+      items[editIndex] = { name, qty, unit, price: finalPrice };
       exitEditMode();
     } else {
-      items.push({ name: name, qty: qty, unit: unit, price: price });
+      items.push({ name, qty, unit, price: finalPrice });
       nameInput.value = ''; qtyInput.value = ''; priceInput.value = '';
+      calcPreview.style.display = 'none';
       nameInput.focus();
     }
-    render();
+    saveDraft(); render();
+  }
+
+  addBtn.addEventListener('click', addCurrentItem);
+  [nameInput, qtyInput, priceInput].forEach(el => {
+    el.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); addCurrentItem(); } });
+  });
+  [budgetInput, billTitleInput, billDateInput].forEach(el => {
+    el.addEventListener('input', () => { saveDraft(); render(); });
   });
 
-  [nameInput, qtyInput, priceInput].forEach(function(el){
-    el.addEventListener('keydown', function(e){
-      if (e.key === 'Enter'){ e.preventDefault(); addBtn.click(); }
+  $('newBillBtn').addEventListener('click', () => {
+    if (items.length > 0 && !confirm(prefs.lang === 'hi' ? 'नया बिल शुरू करें? (मौजूदा रसीद पहले History में सेव हो जाएगी)' : 'Start a new bill? (Current receipt will be saved to history first)')) return;
+    if (items.length > 0) saveToHistory();
+    items = [];
+    billTitleInput.value = '';
+    budgetInput.value = '';
+    billDateInput.value = todayISO();
+    exitEditMode();
+    saveDraft(); render();
+    showToast(prefs.lang === 'hi' ? '✨ नया बिल तैयार है' : '✨ Fresh bill started');
+  });
+
+  /* ---------- Capture & Export (PDF, Image, WhatsApp Text) ---------- */
+  function captureReceiptCanvas(){
+    return new Promise((resolve, reject) => {
+      if (typeof html2canvas === 'undefined'){ reject(new Error('html2canvas missing')); return; }
+      const htmlEl = document.documentElement;
+      const hadAttr = htmlEl.hasAttribute('data-theme');
+      const prev = htmlEl.getAttribute('data-theme');
+      htmlEl.setAttribute('data-theme', 'light');
+      document.body.classList.add('measuring');
+      const restore = () => {
+        document.body.classList.remove('measuring');
+        if (hadAttr) htmlEl.setAttribute('data-theme', prev); else htmlEl.removeAttribute('data-theme');
+      };
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        html2canvas($('receiptShell'), { scale: 3, backgroundColor: '#ffffff', useCORS: true })
+          .then(canvas => { restore(); resolve(canvas); })
+          .catch(err => { restore(); reject(err); });
+      }));
     });
-  });
+  }
 
-  budgetInput.addEventListener('input', render);
-
-  downloadBtn.addEventListener('click', function(){
+  downloadBtn.addEventListener('click', () => {
     saveToHistory();
-    var originalLabel = downloadBtn.textContent;
-
-    if (typeof html2canvas === 'undefined' || (!window.jspdf && !window.jsPDF)){
-      // fallback: plain browser print if libraries failed to load
-      window.print();
-      return;
-    }
-
-    downloadBtn.disabled = true;
-    downloadBtn.textContent = 'तैयार हो रहा है...';
-
-    // Force the light (golden) theme for the export, regardless of the
-    // viewer's dark-mode setting, so the PDF always looks the same.
-    var htmlEl = document.documentElement;
-    var hadThemeAttr = htmlEl.hasAttribute('data-theme');
-    var prevTheme = htmlEl.getAttribute('data-theme');
-    htmlEl.setAttribute('data-theme', 'light');
-
-    function restoreTheme(){
-      if (hadThemeAttr) htmlEl.setAttribute('data-theme', prevTheme);
-      else htmlEl.removeAttribute('data-theme');
-    }
-
-    document.body.classList.add('measuring');
-    var target = document.getElementById('receiptShell');
-
-    // let the browser repaint with the forced light theme before capturing
-    requestAnimationFrame(function(){
-      requestAnimationFrame(function(){
-        html2canvas(target, { scale: 3, backgroundColor: '#ffffff', useCORS: true }).then(function(canvas){
-          document.body.classList.remove('measuring');
-          restoreTheme();
-          var imgData = canvas.toDataURL('image/png');
-          var pxToMm = 25.4 / 96;
-          var wMm = (canvas.width / 3) * pxToMm;
-          var hMm = (canvas.height / 3) * pxToMm;
-          var jsPDFCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
-          var pdf = new jsPDFCtor({
-            orientation: wMm > hMm ? 'landscape' : 'portrait',
-            unit: 'mm',
-            format: [wMm, hMm]
-          });
-          pdf.addImage(imgData, 'PNG', 0, 0, wMm, hMm);
-          pdf.save('rasid-' + shortDate(new Date()) + '.pdf');
-          downloadBtn.disabled = false;
-          downloadBtn.textContent = originalLabel;
-        }).catch(function(err){
-          document.body.classList.remove('measuring');
-          restoreTheme();
-          downloadBtn.disabled = false;
-          downloadBtn.textContent = originalLabel;
-          alert('माफ़ करें, PDF बनाने में दिक्कत आई। कृपया दोबारा कोशिश करें।');
-        });
-      });
+    if (typeof html2canvas === 'undefined' || (!window.jspdf && !window.jsPDF)){ window.print(); return; }
+    const orig = downloadBtn.textContent;
+    downloadBtn.disabled = true; downloadBtn.textContent = '...';
+    captureReceiptCanvas().then(canvas => {
+      const imgData = canvas.toDataURL('image/png');
+      const pxToMm = 25.4 / 96;
+      const wMm = (canvas.width / 3) * pxToMm, hMm = (canvas.height / 3) * pxToMm;
+      const jsPDFCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
+      const pdf = new jsPDFCtor({ orientation: wMm > hMm ? 'landscape' : 'portrait', unit: 'mm', format: [wMm, hMm] });
+      pdf.addImage(imgData, 'PNG', 0, 0, wMm, hMm);
+      pdf.save('rasid-' + shortDate(billDateInput.value) + '.pdf');
+      showToast(prefs.lang === 'hi' ? '✓ PDF डाउनलोड हो गई!' : '✓ PDF Downloaded!');
+    }).catch(() => {
+      alert(prefs.lang === 'hi' ? 'PDF बनाने में दिक्कत आई।' : 'Could not generate PDF.');
+    }).finally(() => {
+      downloadBtn.disabled = false; downloadBtn.textContent = orig;
     });
   });
 
-  /* ---------- History (localStorage, private to this browser) ---------- */
-  var HKEY = 'kirana_receipt_history_v1';
+  shareImgBtn.addEventListener('click', () => {
+    saveToHistory();
+    const orig = shareImgBtn.textContent;
+    shareImgBtn.disabled = true; shareImgBtn.textContent = '...';
+    captureReceiptCanvas().then(canvas => {
+      canvas.toBlob(async blob => {
+        const fname = 'rasid-' + shortDate(billDateInput.value) + '.png';
+        const file = new File([blob], fname, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })){
+          try { await navigator.share({ title: $('receiptTitle').textContent, files: [file] }); return; } catch(e){}
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = fname; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        showToast(prefs.lang === 'hi' ? '✓ रसीद Image सेव हो गई!' : '✓ Receipt Image saved!');
+      }, 'image/png');
+    }).catch(() => {
+      showToast('Error creating image');
+    }).finally(() => {
+      shareImgBtn.disabled = false; shareImgBtn.textContent = orig;
+    });
+  });
 
-  function loadHistory(){
-    try {
-      var raw = localStorage.getItem(HKEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch(e){ return []; }
-  }
-  function saveHistory(list){
-    try { localStorage.setItem(HKEY, JSON.stringify(list)); } catch(e){}
-  }
+  shareWaBtn.addEventListener('click', () => {
+    saveToHistory();
+    const title = $('receiptTitle').textContent;
+    const dateTxt = formatDateDisplay(billDateInput.value || todayISO());
+    let total = 0;
+    const lines = [`🧾 *${title}*`, `📅 ${dateTxt} | ${payMode}`, ''];
+    items.forEach((it, i) => {
+      total += it.price;
+      lines.push(`${i+1}. ${it.name} (${it.qty} ${it.unit}) — *₹${fmt(it.price)}*`);
+    });
+    lines.push('', `💰 *Total: ₹${fmt(total)}*`);
+    const budget = parseFloat(budgetInput.value);
+    if (budget && budget > 0){
+      const rem = budget - total;
+      lines.push(`📊 Budget: ₹${fmt(budget)} | ${rem >= 0 ? 'Remaining: ₹' + fmt(rem) : 'Over Budget: ₹' + fmt(Math.abs(rem))}`);
+    }
+    const text = lines.join('\n');
+    if (navigator.clipboard) navigator.clipboard.writeText(text).catch(()=>{});
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    showToast(prefs.lang === 'hi' ? '✓ WhatsApp टेक्स्ट तैयार!' : '✓ WhatsApp text ready!');
+  });
+
+  /* ---------- History, Analytics & Backup ---------- */
+  function loadHistory(){ try { return JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch(e){ return []; } }
+  function saveHistory(list){ try { localStorage.setItem(HKEY, JSON.stringify(list)); } catch(e){} }
 
   function saveToHistory(){
     if (items.length === 0) return;
-    var budget = parseFloat(budgetInput.value) || null;
-    var total = items.reduce(function(s,it){ return s + it.price; }, 0);
-    var list = loadHistory();
-    list.unshift({
-      id: Date.now(),
-      dateStr: todayStr,
-      items: items.slice(),
-      budget: budget,
-      total: total
-    });
-    if (list.length > 50) list = list.slice(0, 50);
+    const budget = parseFloat(budgetInput.value) || null;
+    const total = items.reduce((s, it) => s + it.price, 0);
+    const isoDate = billDateInput.value || todayISO();
+    const title = billTitleInput.value.trim() || I18N[prefs.lang].defReceiptTitle;
+    const list = loadHistory();
+    // Avoid exact duplicate back-to-back saves
+    const top = list[0];
+    if (top && top.isoDate === isoDate && top.title === title && top.total === total && top.items.length === items.length) return;
+    list.unshift({ id: Date.now(), title, isoDate, dateStr: formatDateDisplay(isoDate), payMode, items: items.slice(), budget, total });
+    if (list.length > 200) list.length = 200;
     saveHistory(list);
     renderHistory();
   }
 
   function renderHistory(){
-    var list = loadHistory();
-    var panel = document.getElementById('historyPanel');
-    var listEl = document.getElementById('historyList');
+    const list = loadHistory();
+    const panel = $('historyPanel'), listEl = $('historyList');
     if (list.length === 0){ panel.style.display = 'none'; return; }
     panel.style.display = 'block';
-    listEl.innerHTML = '';
-    list.forEach(function(entry){
-      var div = document.createElement('div');
+
+    // Monthly Analytics
+    const nowMonth = todayISO().slice(0, 7); // YYYY-MM
+    let monthTotal = 0, grandTotal = 0;
+    list.forEach(e => {
+      grandTotal += (e.total || 0);
+      if ((e.isoDate && e.isoDate.startsWith(nowMonth)) || (!e.isoDate && e.id && new Date(e.id).toISOString().startsWith(nowMonth))){
+        monthTotal += (e.total || 0);
+      }
+    });
+    $('statMonthVal').textContent = '₹' + fmt(monthTotal);
+    $('statBillsVal').textContent = list.length;
+    $('statAvgVal').textContent = '₹' + fmt(grandTotal / list.length);
+
+    const q = ($('historySearch').value || '').trim().toLowerCase();
+    const filtered = q ? list.filter(e =>
+      (e.title || '').toLowerCase().includes(q) ||
+      (e.dateStr || '').toLowerCase().includes(q) ||
+      (e.items || []).some(it => (it.name || '').toLowerCase().includes(q))
+    ) : list;
+
+    const t = I18N[prefs.lang];
+    listEl.innerHTML = filtered.length ? '' : `<div class="empty-state" style="padding:14px;">No matching receipts</div>`;
+    filtered.forEach(entry => {
+      const div = document.createElement('div');
       div.className = 'history-item';
       div.innerHTML =
-        '<div class="history-main">' +
-          '<span class="history-date">' + escapeHtml(entry.dateStr) + '</span>' +
-          '<span class="history-meta">' + entry.items.length + ' वस्तुएं · कुल ₹' + fmt(entry.total) + '</span>' +
-        '</div>' +
-        '<div class="history-btns">' +
-          '<button class="open-btn" data-id="' + entry.id + '">खोलें</button>' +
-          '<button class="del-btn" data-id="' + entry.id + '">हटाएं</button>' +
-        '</div>';
+        `<div class="history-main">` +
+          `<span class="history-title">${escapeHtml(entry.title || entry.dateStr)}</span>` +
+          `<span class="history-meta">${escapeHtml(entry.dateStr)}${entry.payMode ? ' · ' + escapeHtml(entry.payMode) : ''} · ${entry.items.length} ${t.itemsWord} · ${t.totalWord} ₹${fmt(entry.total)}</span>` +
+        `</div>` +
+        `<div class="history-btns">` +
+          `<button type="button" class="open-btn" data-id="${entry.id}">${t.open}</button>` +
+          `<button type="button" class="del-btn" data-id="${entry.id}">${t.del}</button>` +
+        `</div>`;
       listEl.appendChild(div);
     });
-    Array.prototype.forEach.call(listEl.querySelectorAll('.open-btn'), function(btn){
-      btn.addEventListener('click', function(){ openHistoryEntry(parseInt(btn.getAttribute('data-id'),10)); });
+
+    listEl.querySelectorAll('.open-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const entry = loadHistory().find(e => e.id === parseInt(btn.getAttribute('data-id'), 10));
+        if (!entry) return;
+        items = entry.items.slice();
+        billTitleInput.value = entry.title || '';
+        billDateInput.value = entry.isoDate || todayISO();
+        budgetInput.value = entry.budget || '';
+        if (entry.payMode){
+          payMode = entry.payMode;
+          $('payChips').querySelectorAll('.pay-chip').forEach(b => b.classList.toggle('active', b.getAttribute('data-pay') === payMode));
+        }
+        saveDraft(); render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
     });
-    Array.prototype.forEach.call(listEl.querySelectorAll('.del-btn'), function(btn){
-      btn.addEventListener('click', function(){
-        var list = loadHistory().filter(function(e){ return e.id !== parseInt(btn.getAttribute('data-id'),10); });
-        saveHistory(list);
+    listEl.querySelectorAll('.del-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = parseInt(btn.getAttribute('data-id'), 10);
+        saveHistory(loadHistory().filter(e => e.id !== id));
         renderHistory();
       });
     });
   }
 
-  function openHistoryEntry(id){
-    var list = loadHistory();
-    var entry = list.filter(function(e){ return e.id === id; })[0];
-    if (!entry) return;
-    items = entry.items.slice();
-    budgetInput.value = entry.budget || '';
-    document.getElementById('receiptDate').textContent = "दिनांक: " + entry.dateStr;
-    render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+  $('historySearch').addEventListener('input', renderHistory);
 
-  renderHistory();
-  render();
+  $('exportCsvBtn').addEventListener('click', () => {
+    const list = loadHistory();
+    if (!list.length) return;
+    const rows = [['Date','Title','Payment','Item','Qty','Unit','Price']];
+    list.forEach(e => (e.items || []).forEach(it => {
+      rows.push([e.isoDate || e.dateStr, e.title || '', e.payMode || '', it.name, it.qty, it.unit, it.price]);
+    }));
+    const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'hisab-export-' + todayISO() + '.csv'; a.click();
+    showToast('✓ CSV Exported!');
+  });
+
+  $('backupBtn').addEventListener('click', () => {
+    const data = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), history: loadHistory() }, null, 2);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+    a.download = 'hisab-backup-' + todayISO() + '.json'; a.click();
+    showToast('✓ Backup Saved!');
+  });
+
+  $('restoreBtn').addEventListener('click', () => $('restoreFile').click());
+  $('restoreFile').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const obj = JSON.parse(reader.result);
+        const arr = Array.isArray(obj) ? obj : obj.history;
+        if (!Array.isArray(arr)) throw new Error('Invalid');
+        const cur = loadHistory();
+        const existingIds = new Set(cur.map(x => x.id));
+        const merged = [...cur, ...arr.filter(x => !existingIds.has(x.id))].sort((a,b) => (b.id||0) - (a.id||0));
+        saveHistory(merged); renderHistory();
+        showToast('✓ Backup Restored!');
+      } catch(err){ showToast('Invalid backup file'); }
+    };
+    reader.readAsText(f);
+    e.target.value = '';
+  });
+
+  // Init
+  billDateInput.value = todayISO();
+  loadDraft();
+  applyTheme();
+  applyLang();
 })();
 </script>
 </body>
