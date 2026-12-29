@@ -414,6 +414,57 @@
     .item-form .row2 .field:nth-child(3) { grid-column: span 2; }
   }
 
+
+  /* Saved Bill / List Banner */
+  .saved-bill-banner {
+    display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    background: var(--accent2-bg); border: 1.5px solid var(--accent2);
+    border-radius: 12px; padding: 10px 13px; margin-bottom: 14px;
+    font-size: 13px; font-weight: 700; color: var(--accent2-dark);
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .saved-bill-banner .sb-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .saved-bill-banner button {
+    background: var(--paper); color: var(--accent2-dark); border: 1.5px solid var(--accent2);
+    border-radius: 999px; padding: 4px 10px; font-family: inherit; font-size: 12px; font-weight: 700;
+    cursor: pointer;
+  }
+  .saved-bill-banner button.sb-new { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Inline Quick Price Input for Pending Market Items */
+  .quick-price-wrap {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: var(--bg); border: 1.5px dashed var(--primary);
+    border-radius: 8px; padding: 2px 6px; max-width: 108px;
+  }
+  .quick-price-wrap span { font-size: 12.5px; font-weight: 700; color: var(--primary-dark); }
+  .quick-price-input {
+    width: 72px; border: none !important; background: transparent !important;
+    padding: 4px 2px !important; font-size: 13.5px !important; font-weight: 700;
+    color: var(--ink); text-align: right; outline: none;
+  }
+  .quick-price-input::placeholder { font-weight: 500; font-size: 11.5px; color: var(--muted); }
+  .pending-note-bar {
+    display: none; text-align: right; font-size: 12px; font-weight: 700;
+    color: var(--accent2-dark); background: var(--accent2-bg);
+    border: 1px dashed var(--accent2); border-radius: 8px;
+    padding: 6px 10px; margin-top: 6px;
+  }
+  .pending-pill {
+    display: inline-block; background: var(--paper-alt); color: var(--primary-dark);
+    border: 1px solid var(--primary-light); border-radius: 999px;
+    padding: 1px 7px; font-size: 11px; font-weight: 700; margin-left: 4px;
+    vertical-align: middle;
+  }
+  .print-only { display: none; }
+  .pending-dash { color: var(--muted); font-weight: 600; }
+  .act-save { background: var(--accent2); color: #fff; }
+  .actions-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; padding: 0 18px 18px; }
+  @media (max-width: 520px){
+    .actions-4 { grid-template-columns: 1fr 1fr; }
+  }
+  body.measuring .print-only { display: inline !important; }
+
   /* Print / Capture */
   @page { margin: 10mm; }
   body.measuring .no-print { display: none !important; }
@@ -422,6 +473,7 @@
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     html, body { padding: 0; margin: 0; background: #fff; height: auto; }
     .no-print { display: none !important; }
+    .print-only { display: inline !important; }
     .receipt-shell { box-shadow: none; border: none; margin: 0; border-radius: 0; }
     .wrap { max-width: 100%; }
   }
@@ -446,6 +498,15 @@
     <div class="badge">🧺</div>
     <h1 id="uiTitle">रसीद बनाएं</h1>
     <div class="tagline" id="uiTagline">बोलकर या टाइप करके स्मार्ट खरीदारी का हिसाब रखें</div>
+  </div>
+
+  <!-- SAVED BILL MODE BANNER -->
+  <div class="saved-bill-banner no-print" id="savedBillBanner">
+    <span id="savedBillText">📂 पुराना बिल / लिस्ट खुला है</span>
+    <div class="sb-actions">
+      <button type="button" id="setTodayBtn" style="display:none">📅 आज की तारीख</button>
+      <button type="button" class="sb-new" id="bannerNewBillBtn">✨ नया बिल</button>
+    </div>
   </div>
 
   <!-- RECEIPT DETAILS + BUDGET -->
@@ -537,7 +598,7 @@
           <label id="lblPrice">कुल मूल्य (₹)</label>
           <div class="rupee-input">
             <span>₹</span>
-            <input id="priceInput" type="number" min="0" step="any" placeholder="जैसे 60" inputmode="decimal">
+            <input id="priceInput" type="number" min="0" step="any" placeholder="दाम बाद में" inputmode="decimal">
           </div>
         </div>
       </div>
@@ -586,6 +647,7 @@
         <span class="label" id="lblTotal">कुल योग (Total)</span>
         <span class="value" id="totalValue">₹ 0</span>
       </div>
+      <div class="pending-note-bar no-print" id="pendingNoteBar"></div>
 
       <div class="summary" id="summaryBox" style="display:none">
         <div class="summary-row">
@@ -609,10 +671,11 @@
       <div class="watermark">— Amar</div>
     </div>
 
-    <div class="actions no-print">
+    <div class="actions-4 no-print">
+      <button type="button" class="act-btn act-save" id="saveBillBtn" disabled>💾 सेव करें</button>
       <button type="button" class="act-btn act-pdf" id="downloadBtn" disabled>⬇ PDF</button>
       <button type="button" class="act-btn act-img" id="shareImgBtn" disabled>🖼 Image</button>
-      <button type="button" class="act-btn act-wa" id="shareWaBtn" disabled>💬 WhatsApp Text</button>
+      <button type="button" class="act-btn act-wa" id="shareWaBtn" disabled>💬 WhatsApp</button>
     </div>
   </div>
 
@@ -646,7 +709,7 @@
   </div>
 
   <div class="app-footer no-print">
-    🧾 Kirana Bill Maker Pro v2 · Made by <strong>Amar</strong>
+    🧾 Kirana Bill Maker Pro v3 · Made by <strong>Amar</strong>
   </div>
 </div>
 
@@ -681,10 +744,10 @@
       lblBillDate:'दिनांक', lblBudget:'बजट (वैकल्पिक)', lblPayMode:'भुगतान (Payment)',
       addItem:'सामान जोड़ें', modeTotal:'कुल दाम', modeRate:'दर × मात्रा',
       voiceIdle:'🎤 बोलकर जोड़ें', voiceListening:'🔴 सुन रहा हूँ... बोलें',
-      voiceHint:'बोलें जैसे: <strong>"2 किलो आलू 60 रुपये"</strong> या <strong>"आधा किलो प्याज 25"</strong>',
+      voiceHint:'बोलें जैसे: <strong>"2 किलो आलू 60 रुपये"</strong> या बिना दाम के <strong>"2 किलो आलू"</strong>',
       autoAdd:'ऑटो जोड़ें', editing:'✎ आइटम में बदलाव कर रहे हैं', cancelEdit:'रद्द करें ✕',
       lblItemName:'वस्तु का नाम', phItemName:'जैसे आलू / Sugar / दवाई',
-      lblQty:'मात्रा', lblUnit:'इकाई', lblPriceTotal:'कुल मूल्य (₹)', lblPriceRate:'दर प्रति इकाई (₹)',
+      lblQty:'मात्रा', lblUnit:'इकाई', lblPriceTotal:'मूल्य (₹) — वैकल्पिक', lblPriceRate:'दर/इकाई (₹) — वैकल्पिक', phPrice:'दाम बाद में', saveBill:'💾 सेव करें', setToday:'📅 आज की तारीख', savedBanner:'📂 पुराना बिल / लिस्ट खुला है', openPending:'दाम डालें', pendingShort:'दाम बाकी', pendingBar:(n)=>`⏳ ${n} आइटम का दाम बाकी है — बाज़ार से लौटकर ऊपर सीधे दाम भरें`,
       btnAdd:'+ जोड़ें', btnSaveEdit:'✓ बदलाव सेव करें',
       defReceiptTitle:'खरीदारी की रसीद', receiptSub:'SHOPPING RECEIPT', datePrefix:'दिनांक: ',
       thNum:'क्र.', thName:'वस्तु का नाम', thQty:'मात्रा', thPrice:'मूल्य',
@@ -703,10 +766,10 @@
       lblBillDate:'Date', lblBudget:'Budget (Optional)', lblPayMode:'Payment Mode',
       addItem:'Add Item', modeTotal:'Total ₹', modeRate:'Rate × Qty',
       voiceIdle:'🎤 Speak to Add', voiceListening:'🔴 Listening... Speak now',
-      voiceHint:'Say e.g. <strong>"2 kg potato 60 rupees"</strong> or <strong>"500 gm onion 25"</strong>',
+      voiceHint:'Say e.g. <strong>"2 kg potato 60 rupees"</strong> or without price <strong>"2 kg potato"</strong>',
       autoAdd:'Auto-Add', editing:'✎ Editing item', cancelEdit:'Cancel ✕',
       lblItemName:'Item Name', phItemName:'e.g. Potato / Sugar / Medicine',
-      lblQty:'Qty', lblUnit:'Unit', lblPriceTotal:'Total Price (₹)', lblPriceRate:'Rate per Unit (₹)',
+      lblQty:'Qty', lblUnit:'Unit', lblPriceTotal:'Price (₹) — Optional', lblPriceRate:'Rate/Unit (₹) — Optional', phPrice:'Later (optional)', saveBill:'💾 Save', setToday:'📅 Today\'s Date', savedBanner:'📂 Editing Saved Bill / List', openPending:'Add Prices', pendingShort:'pending', pendingBar:(n)=>`⏳ ${n} item(s) pending price — fill prices directly above`,
       btnAdd:'+ Add Item', btnSaveEdit:'✓ Save Changes',
       defReceiptTitle:'Shopping Receipt', receiptSub:'KIRANA & DAILY BILL', datePrefix:'Date: ',
       thNum:'#', thName:'Item', thQty:'Qty', thPrice:'Price',
@@ -725,14 +788,26 @@
 
   let items = [];
   let editIndex = null;
+  let activeHistoryId = null;
   let priceMode = 'total'; // 'total' | 'rate'
   let payMode = 'Cash';
 
   const $ = id => document.getElementById(id);
   const nameInput = $('nameInput'), qtyInput = $('qtyInput'), unitInput = $('unitInput'), priceInput = $('priceInput');
   const addBtn = $('addBtn'), budgetInput = $('budgetInput'), billTitleInput = $('billTitleInput'), billDateInput = $('billDateInput');
-  const downloadBtn = $('downloadBtn'), shareImgBtn = $('shareImgBtn'), shareWaBtn = $('shareWaBtn');
+  const saveBillBtn = $('saveBillBtn'), downloadBtn = $('downloadBtn'), shareImgBtn = $('shareImgBtn'), shareWaBtn = $('shareWaBtn');
   const editBanner = $('editBanner'), cancelEditBtn = $('cancelEditBtn'), calcPreview = $('calcPreview');
+  const savedBillBanner = $('savedBillBanner'), setTodayBtn = $('setTodayBtn'), pendingNoteBar = $('pendingNoteBar');
+
+  function hasPrice(it){
+    return it && typeof it.price === 'number' && !isNaN(it.price) && it.price >= 0;
+  }
+  function calcItemsTotal(arr){
+    return (arr || []).reduce((s, it) => s + (hasPrice(it) ? it.price : 0), 0);
+  }
+  function countPending(arr){
+    return (arr || []).filter(it => !hasPrice(it)).length;
+  }
 
   function todayISO(){
     const d = new Date();
@@ -794,6 +869,10 @@
     $('lblQty').textContent = t.lblQty;
     $('lblUnit').textContent = t.lblUnit;
     $('lblPrice').textContent = priceMode === 'rate' ? t.lblPriceRate : t.lblPriceTotal;
+    priceInput.placeholder = t.phPrice;
+    saveBillBtn.textContent = t.saveBill;
+    setTodayBtn.textContent = t.setToday;
+    $('bannerNewBillBtn').textContent = t.newBill;
     addBtn.textContent = editIndex !== null ? t.btnSaveEdit : t.btnAdd;
     $('receiptSub').textContent = t.receiptSub;
     $('thNum').textContent = t.thNum;
@@ -1013,27 +1092,33 @@
       if (parsed.name) nameInput.value = parsed.name;
       if (parsed.qty) qtyInput.value = parsed.qty;
       if (parsed.unit) unitInput.value = parsed.unit;
-      if (parsed.price !== null && !isNaN(parsed.price)) priceInput.value = parsed.price;
+      priceInput.value = (parsed.price !== null && !isNaN(parsed.price)) ? parsed.price : '';
       updateCalcPreview();
 
       $('voiceStatus').innerHTML = (prefs.lang === 'hi' ? 'सुना गया: ' : 'Heard: ') + `<strong>"${escapeHtml(transcript)}"</strong>`;
 
-      if ($('voiceAutoAdd').checked && parsed.name && parsed.qty > 0 && parsed.price !== null && parsed.price >= 0){
+      if ($('voiceAutoAdd').checked && parsed.name && parsed.qty > 0){
         addCurrentItem();
-        showToast(prefs.lang === 'hi' ? `✓ "${parsed.name}" जुड़ गया!` : `✓ Added "${parsed.name}"!`);
+        const noPriceNote = parsed.price === null ? (prefs.lang === 'hi' ? ' (बिना दाम के)' : ' (price pending)') : '';
+        showToast(prefs.lang === 'hi' ? `✓ "${parsed.name}" जुड़ गया${noPriceNote}!` : `✓ Added "${parsed.name}"${noPriceNote}!`);
       } else {
         showToast(prefs.lang === 'hi' ? '✓ फॉर्म भर गया — चेक करके जोड़ें' : '✓ Form filled — review & add');
         if (!parsed.name) nameInput.focus();
-        else if (parsed.price === null) priceInput.focus();
+        else if (!parsed.qty || parsed.qty <= 0) qtyInput.focus();
       }
     };
     recognition.start();
   });
 
-  /* ---------- Receipt Logic & Auto-Save Draft ---------- */
+  /* ---------- Receipt Logic, Fresh-Start & Market-List Sync ---------- */
   function saveDraft(){
     try {
+      if (items.length === 0 && !billTitleInput.value.trim() && !budgetInput.value.trim()){
+        localStorage.removeItem(DKEY);
+        return;
+      }
       localStorage.setItem(DKEY, JSON.stringify({
+        activeHistoryId: activeHistoryId,
         title: billTitleInput.value,
         date: billDateInput.value,
         budget: budgetInput.value,
@@ -1042,26 +1127,54 @@
       }));
     } catch(e){}
   }
-  function loadDraft(){
+
+  // Always start a fresh new bill on app load (never accidentally add to an old bill),
+  // while safely archiving any leftover unsaved draft into History so nothing is ever lost.
+  function archiveStaleDraftAndStartFresh(){
     try {
       const raw = localStorage.getItem(DKEY);
-      if (!raw) return;
-      const d = JSON.parse(raw);
-      if (d.title) billTitleInput.value = d.title;
-      if (d.date) billDateInput.value = d.date;
-      if (d.budget) budgetInput.value = d.budget;
-      if (d.payMode){
-        payMode = d.payMode;
-        $('payChips').querySelectorAll('.pay-chip').forEach(b => b.classList.toggle('active', b.getAttribute('data-pay') === payMode));
+      if (raw){
+        const d = JSON.parse(raw);
+        if (d && Array.isArray(d.items) && d.items.length > 0){
+          const isoDate = d.date || todayISO();
+          const title = (d.title || '').trim() || I18N[prefs.lang].defReceiptTitle;
+          const total = calcItemsTotal(d.items);
+          const budget = parseFloat(d.budget) || null;
+          const pm = d.payMode || 'Cash';
+          const list = loadHistory();
+          if (d.activeHistoryId){
+            const idx = list.findIndex(e => e.id === d.activeHistoryId);
+            if (idx !== -1){
+              list[idx] = { ...list[idx], title, isoDate, dateStr: formatDateDisplay(isoDate), payMode: pm, items: d.items.slice(), budget, total };
+              saveHistory(list);
+            }
+          } else {
+            const top = list[0];
+            const isDup = top && top.isoDate === isoDate && top.title === title && top.total === total && (top.items || []).length === d.items.length;
+            if (!isDup){
+              list.unshift({ id: Date.now(), title, isoDate, dateStr: formatDateDisplay(isoDate), payMode: pm, items: d.items.slice(), budget, total });
+              if (list.length > 200) list.length = 200;
+              saveHistory(list);
+            }
+          }
+        }
+        localStorage.removeItem(DKEY);
       }
-      if (Array.isArray(d.items)) items = d.items;
     } catch(e){}
+    items = [];
+    activeHistoryId = null;
+    billTitleInput.value = '';
+    budgetInput.value = '';
+    billDateInput.value = todayISO();
+    payMode = 'Cash';
+    $('payChips').querySelectorAll('.pay-chip').forEach(b => b.classList.toggle('active', b.getAttribute('data-pay') === payMode));
   }
 
   function unitLabel(qty, unit){ return qty + ' ' + unit; }
   function perUnitNote(qty, unit, price){
+    if (price === null || price === undefined || price === '') return null;
     qty = parseFloat(qty); price = parseFloat(price);
-    if (!qty || qty <= 0) return null;
+    if (!qty || qty <= 0 || isNaN(price) || price <= 0) return null;
     let rate, label;
     if (unit === 'kg'){ rate = price / qty; label = 'kg'; }
     else if (unit === 'gm'){ rate = price / (qty/1000); label = 'kg'; }
@@ -1074,52 +1187,33 @@
     return I18N[prefs.lang].approx + ' ₹' + r + '/' + label;
   }
 
-  function render(){
+  function updateSavedBanner(){
     const t = I18N[prefs.lang];
-    const body = $('itemsBody'), empty = $('emptyState'), totalRow = $('totalRow'), summaryBox = $('summaryBox'), footerNote = $('footerNote');
-
-    const customTitle = billTitleInput.value.trim();
-    $('receiptTitle').textContent = customTitle || t.defReceiptTitle;
-    $('receiptDate').textContent = t.datePrefix + formatDateDisplay(billDateInput.value || todayISO());
-    const payIcons = { Cash: '💵 Cash', UPI: '📱 UPI', Card: '💳 Card' };
-    $('receiptPayPill').textContent = payIcons[payMode] || payMode;
-
-    body.innerHTML = '';
-    const hasItems = items.length > 0;
-    downloadBtn.disabled = !hasItems;
-    shareImgBtn.disabled = !hasItems;
-    shareWaBtn.disabled = !hasItems;
-
-    if (!hasItems){
-      empty.style.display = 'block';
-      totalRow.style.display = 'none';
-      summaryBox.style.display = 'none';
-      footerNote.style.display = 'none';
-      return;
+    if (activeHistoryId !== null){
+      const titleTxt = billTitleInput.value.trim() || t.defReceiptTitle;
+      const dStr = formatDateDisplay(billDateInput.value || todayISO());
+      $('savedBillText').textContent = `${t.savedBanner}: ${titleTxt} (${dStr})`;
+      setTodayBtn.style.display = (billDateInput.value && billDateInput.value !== todayISO()) ? 'inline-block' : 'none';
+      savedBillBanner.style.display = 'flex';
+    } else {
+      savedBillBanner.style.display = 'none';
     }
-    empty.style.display = 'none';
-    totalRow.style.display = 'flex';
-    footerNote.style.display = 'block';
+  }
 
-    let total = 0;
-    items.forEach((it, i) => {
-      total += it.price;
-      const note = perUnitNote(it.qty, it.unit, it.price);
-      const tr = document.createElement('tr');
-      tr.innerHTML =
-        `<td class="num">${i+1}</td>` +
-        `<td class="item-name">${escapeHtml(it.name)}</td>` +
-        `<td><span class="qty-badge">${escapeHtml(unitLabel(it.qty, it.unit))}</span>${note ? `<span class="rate-note">${note}</span>` : ''}</td>` +
-        `<td class="price price-tag">₹ ${fmt(it.price)}</td>` +
-        `<td class="no-print"><div class="row-actions">` +
-          `<button type="button" class="edit-btn" data-i="${i}" title="Edit">✎</button>` +
-          `<button type="button" class="remove-btn" data-i="${i}" title="Remove">✕</button>` +
-        `</div></td>`;
-      body.appendChild(tr);
-    });
-
+  function updateTotalsAndBudget(){
+    const t = I18N[prefs.lang];
+    const total = calcItemsTotal(items);
+    const pending = countPending(items);
     $('totalValue').textContent = '₹ ' + fmt(total);
 
+    if (pending > 0){
+      pendingNoteBar.textContent = t.pendingBar(pending);
+      pendingNoteBar.style.display = 'block';
+    } else {
+      pendingNoteBar.style.display = 'none';
+    }
+
+    const summaryBox = $('summaryBox');
     const budget = parseFloat(budgetInput.value);
     if (budget && budget > 0){
       summaryBox.style.display = 'block';
@@ -1139,6 +1233,101 @@
     } else {
       summaryBox.style.display = 'none';
     }
+  }
+
+  function render(){
+    const t = I18N[prefs.lang];
+    const body = $('itemsBody'), empty = $('emptyState'), totalRow = $('totalRow'), summaryBox = $('summaryBox'), footerNote = $('footerNote');
+
+    const customTitle = billTitleInput.value.trim();
+    $('receiptTitle').textContent = customTitle || t.defReceiptTitle;
+    $('receiptDate').textContent = t.datePrefix + formatDateDisplay(billDateInput.value || todayISO());
+    const payIcons = { Cash: '💵 Cash', UPI: '📱 UPI', Card: '💳 Card' };
+    $('receiptPayPill').textContent = payIcons[payMode] || payMode;
+    updateSavedBanner();
+
+    body.innerHTML = '';
+    const hasItems = items.length > 0;
+    saveBillBtn.disabled = !hasItems;
+    downloadBtn.disabled = !hasItems;
+    shareImgBtn.disabled = !hasItems;
+    shareWaBtn.disabled = !hasItems;
+
+    if (!hasItems){
+      empty.style.display = 'block';
+      totalRow.style.display = 'none';
+      pendingNoteBar.style.display = 'none';
+      summaryBox.style.display = 'none';
+      footerNote.style.display = 'none';
+      return;
+    }
+    empty.style.display = 'none';
+    totalRow.style.display = 'flex';
+    footerNote.style.display = 'block';
+
+    items.forEach((it, i) => {
+      const priced = hasPrice(it);
+      const note = priced ? perUnitNote(it.qty, it.unit, it.price) : null;
+      const tr = document.createElement('tr');
+      const priceCellHtml = priced
+        ? `<td class="price price-tag">₹ ${fmt(it.price)}</td>`
+        : `<td class="price">` +
+            `<div class="quick-price-wrap no-print"><span>₹</span>` +
+            `<input type="number" class="quick-price-input" data-i="${i}" min="0" step="any" inputmode="decimal" placeholder="${prefs.lang === 'hi' ? 'दाम' : 'Price'}">` +
+            `</div><span class="print-only pending-dash">—</span>` +
+          `</td>`;
+      tr.innerHTML =
+        `<td class="num">${i+1}</td>` +
+        `<td class="item-name">${escapeHtml(it.name)}</td>` +
+        `<td><span class="qty-badge">${escapeHtml(unitLabel(it.qty, it.unit))}</span><span class="rate-note" data-rate-i="${i}">${note || ''}</span></td>` +
+        priceCellHtml +
+        `<td class="no-print"><div class="row-actions">` +
+          `<button type="button" class="edit-btn" data-i="${i}" title="Edit">✎</button>` +
+          `<button type="button" class="remove-btn" data-i="${i}" title="Remove">✕</button>` +
+        `</div></td>`;
+      body.appendChild(tr);
+    });
+
+    updateTotalsAndBudget();
+
+    // Inline quick-price handlers (for market return!)
+    body.querySelectorAll('.quick-price-input').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const i = parseInt(inp.getAttribute('data-i'), 10);
+        const val = inp.value.trim();
+        if (val === ''){
+          items[i].price = null;
+        } else {
+          const num = parseFloat(val);
+          if (!isNaN(num) && num >= 0) items[i].price = Math.round(num * 100) / 100;
+        }
+        const rateEl = body.querySelector(`[data-rate-i="${i}"]`);
+        if (rateEl) rateEl.textContent = hasPrice(items[i]) ? (perUnitNote(items[i].qty, items[i].unit, items[i].price) || '') : '';
+        updateTotalsAndBudget();
+        saveDraft();
+        if (activeHistoryId !== null) saveToHistory(true);
+      });
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter'){
+          e.preventDefault();
+          const all = Array.from(body.querySelectorAll('.quick-price-input'));
+          const idx = all.indexOf(inp);
+          if (idx >= 0 && idx + 1 < all.length){
+            all[idx + 1].focus();
+          } else {
+            inp.blur();
+          }
+        }
+      });
+      inp.addEventListener('blur', () => {
+        const i = parseInt(inp.getAttribute('data-i'), 10);
+        if (hasPrice(items[i])){
+          saveDraft();
+          if (activeHistoryId !== null) saveToHistory(true);
+          render();
+        }
+      });
+    });
 
     body.querySelectorAll('.remove-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1146,7 +1335,9 @@
         items.splice(i, 1);
         if (editIndex === i) exitEditMode();
         else if (editIndex !== null && i < editIndex) editIndex--;
-        saveDraft(); render();
+        saveDraft();
+        if (activeHistoryId !== null && items.length > 0) saveToHistory(true);
+        render();
       });
     });
     body.querySelectorAll('.edit-btn').forEach(btn => {
@@ -1158,10 +1349,14 @@
     const it = items[i];
     editIndex = i;
     setPriceMode('total');
-    nameInput.value = it.name; qtyInput.value = it.qty; unitInput.value = it.unit; priceInput.value = it.price;
+    nameInput.value = it.name;
+    qtyInput.value = it.qty;
+    unitInput.value = it.unit;
+    priceInput.value = hasPrice(it) ? it.price : '';
     addBtn.textContent = I18N[prefs.lang].btnSaveEdit;
     editBanner.style.display = 'flex';
-    nameInput.focus();
+    if (!hasPrice(it)) priceInput.focus();
+    else nameInput.focus();
   }
   function exitEditMode(){
     editIndex = null;
@@ -1176,11 +1371,16 @@
     const name = nameInput.value.trim();
     const qty = parseFloat(qtyInput.value);
     const unit = unitInput.value;
-    const rawPrice = parseFloat(priceInput.value);
+    const rawStr = priceInput.value.trim();
     if (!name){ nameInput.focus(); return; }
     if (!qty || qty <= 0){ qtyInput.focus(); return; }
-    if (isNaN(rawPrice) || rawPrice < 0){ priceInput.focus(); return; }
-    const finalPrice = computeEffectivePrice(qty, unit, rawPrice);
+
+    let finalPrice = null;
+    if (rawStr !== ''){
+      const rawPrice = parseFloat(rawStr);
+      if (isNaN(rawPrice) || rawPrice < 0){ priceInput.focus(); return; }
+      finalPrice = computeEffectivePrice(qty, unit, rawPrice);
+    }
 
     if (editIndex !== null){
       items[editIndex] = { name, qty, unit, price: finalPrice };
@@ -1191,7 +1391,9 @@
       calcPreview.style.display = 'none';
       nameInput.focus();
     }
-    saveDraft(); render();
+    saveDraft();
+    if (activeHistoryId !== null) saveToHistory(true);
+    render();
   }
 
   addBtn.addEventListener('click', addCurrentItem);
@@ -1199,19 +1401,48 @@
     el.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); addCurrentItem(); } });
   });
   [budgetInput, billTitleInput, billDateInput].forEach(el => {
-    el.addEventListener('input', () => { saveDraft(); render(); });
+    el.addEventListener('input', () => {
+      saveDraft();
+      if (activeHistoryId !== null && items.length > 0) saveToHistory(true);
+      render();
+    });
   });
 
-  $('newBillBtn').addEventListener('click', () => {
-    if (items.length > 0 && !confirm(prefs.lang === 'hi' ? 'नया बिल शुरू करें? (मौजूदा रसीद पहले History में सेव हो जाएगी)' : 'Start a new bill? (Current receipt will be saved to history first)')) return;
-    if (items.length > 0) saveToHistory();
+  function startFreshBill(skipConfirm){
+    if (!skipConfirm && items.length > 0 && !confirm(prefs.lang === 'hi' ? 'नया बिल शुरू करें? (मौजूदा बिल/लिस्ट पहले History में सेव हो जाएगी)' : 'Start a new bill? (Current bill/list will be saved to history first)')) return;
+    if (items.length > 0) saveToHistory(true);
     items = [];
+    activeHistoryId = null;
     billTitleInput.value = '';
     budgetInput.value = '';
     billDateInput.value = todayISO();
+    payMode = 'Cash';
+    $('payChips').querySelectorAll('.pay-chip').forEach(b => b.classList.toggle('active', b.getAttribute('data-pay') === payMode));
     exitEditMode();
-    saveDraft(); render();
-    showToast(prefs.lang === 'hi' ? '✨ नया बिल तैयार है' : '✨ Fresh bill started');
+    try { localStorage.removeItem(DKEY); } catch(e){}
+    render();
+    showToast(prefs.lang === 'hi' ? '✨ नया बिल तैयार है (आज की तारीख)' : '✨ Fresh bill started (today\'s date)');
+  }
+
+  $('newBillBtn').addEventListener('click', () => startFreshBill(false));
+  $('bannerNewBillBtn').addEventListener('click', () => startFreshBill(true));
+  setTodayBtn.addEventListener('click', () => {
+    billDateInput.value = todayISO();
+    saveDraft();
+    if (activeHistoryId !== null && items.length > 0) saveToHistory(true);
+    render();
+    showToast(prefs.lang === 'hi' ? '📅 आज की तारीख सेट हो गई' : '📅 Date updated to today');
+  });
+
+  saveBillBtn.addEventListener('click', () => {
+    if (items.length === 0) return;
+    saveToHistory(false);
+    const pending = countPending(items);
+    if (pending > 0){
+      showToast(prefs.lang === 'hi' ? '✓ लिस्ट सेव हो गई! बाज़ार से लौटकर History से खोलकर दाम डालें' : '✓ List saved! Open from History later to add prices');
+    } else {
+      showToast(prefs.lang === 'hi' ? '✓ बिल History में सेव हो गया!' : '✓ Bill saved to History!');
+    }
   });
 
   /* ---------- Capture & Export (PDF, Image, WhatsApp Text) ---------- */
@@ -1236,7 +1467,7 @@
   }
 
   downloadBtn.addEventListener('click', () => {
-    saveToHistory();
+    saveToHistory(true);
     if (typeof html2canvas === 'undefined' || (!window.jspdf && !window.jsPDF)){ window.print(); return; }
     const orig = downloadBtn.textContent;
     downloadBtn.disabled = true; downloadBtn.textContent = '...';
@@ -1257,7 +1488,7 @@
   });
 
   shareImgBtn.addEventListener('click', () => {
-    saveToHistory();
+    saveToHistory(true);
     const orig = shareImgBtn.textContent;
     shareImgBtn.disabled = true; shareImgBtn.textContent = '...';
     captureReceiptCanvas().then(canvas => {
@@ -1280,16 +1511,20 @@
   });
 
   shareWaBtn.addEventListener('click', () => {
-    saveToHistory();
+    saveToHistory(true);
     const title = $('receiptTitle').textContent;
     const dateTxt = formatDateDisplay(billDateInput.value || todayISO());
-    let total = 0;
+    const total = calcItemsTotal(items);
+    const pending = countPending(items);
     const lines = [`🧾 *${title}*`, `📅 ${dateTxt} | ${payMode}`, ''];
     items.forEach((it, i) => {
-      total += it.price;
-      lines.push(`${i+1}. ${it.name} (${it.qty} ${it.unit}) — *₹${fmt(it.price)}*`);
+      const priceTxt = hasPrice(it) ? `*₹${fmt(it.price)}*` : (prefs.lang === 'hi' ? '_(दाम बाकी)_' : '_(Price pending)_');
+      lines.push(`${i+1}. ${it.name} (${it.qty} ${it.unit}) — ${priceTxt}`);
     });
     lines.push('', `💰 *Total: ₹${fmt(total)}*`);
+    if (pending > 0){
+      lines.push(prefs.lang === 'hi' ? `⏳ (${pending} आइटम का दाम बाकी है)` : `⏳ (${pending} item(s) price pending)`);
+    }
     const budget = parseFloat(budgetInput.value);
     if (budget && budget > 0){
       const rem = budget - total;
@@ -1305,19 +1540,39 @@
   function loadHistory(){ try { return JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch(e){ return []; } }
   function saveHistory(list){ try { localStorage.setItem(HKEY, JSON.stringify(list)); } catch(e){} }
 
-  function saveToHistory(){
+  function saveToHistory(silent){
     if (items.length === 0) return;
     const budget = parseFloat(budgetInput.value) || null;
-    const total = items.reduce((s, it) => s + it.price, 0);
+    const total = calcItemsTotal(items);
     const isoDate = billDateInput.value || todayISO();
     const title = billTitleInput.value.trim() || I18N[prefs.lang].defReceiptTitle;
     const list = loadHistory();
-    // Avoid exact duplicate back-to-back saves
+
+    if (activeHistoryId !== null){
+      const idx = list.findIndex(e => e.id === activeHistoryId);
+      if (idx !== -1){
+        list[idx] = { ...list[idx], title, isoDate, dateStr: formatDateDisplay(isoDate), payMode, items: items.slice(), budget, total };
+        saveHistory(list);
+        renderHistory();
+        return;
+      }
+    }
+
     const top = list[0];
-    if (top && top.isoDate === isoDate && top.title === title && top.total === total && top.items.length === items.length) return;
-    list.unshift({ id: Date.now(), title, isoDate, dateStr: formatDateDisplay(isoDate), payMode, items: items.slice(), budget, total });
+    if (top && top.isoDate === isoDate && top.title === title && top.total === total && (top.items || []).length === items.length){
+      activeHistoryId = top.id;
+      saveDraft();
+      updateSavedBanner();
+      return;
+    }
+
+    const newId = Date.now();
+    list.unshift({ id: newId, title, isoDate, dateStr: formatDateDisplay(isoDate), payMode, items: items.slice(), budget, total });
+    activeHistoryId = newId;
     if (list.length > 200) list.length = 200;
     saveHistory(list);
+    saveDraft();
+    updateSavedBanner();
     renderHistory();
   }
 
@@ -1331,9 +1586,10 @@
     const nowMonth = todayISO().slice(0, 7); // YYYY-MM
     let monthTotal = 0, grandTotal = 0;
     list.forEach(e => {
-      grandTotal += (e.total || 0);
+      const eTotal = typeof e.total === 'number' && !isNaN(e.total) ? e.total : calcItemsTotal(e.items);
+      grandTotal += eTotal;
       if ((e.isoDate && e.isoDate.startsWith(nowMonth)) || (!e.isoDate && e.id && new Date(e.id).toISOString().startsWith(nowMonth))){
-        monthTotal += (e.total || 0);
+        monthTotal += eTotal;
       }
     });
     $('statMonthVal').textContent = '₹' + fmt(monthTotal);
@@ -1350,15 +1606,19 @@
     const t = I18N[prefs.lang];
     listEl.innerHTML = filtered.length ? '' : `<div class="empty-state" style="padding:14px;">No matching receipts</div>`;
     filtered.forEach(entry => {
+      const pending = countPending(entry.items);
+      const eTotal = typeof entry.total === 'number' && !isNaN(entry.total) ? entry.total : calcItemsTotal(entry.items);
+      const pendingPill = pending > 0 ? `<span class="pending-pill">⏳ ${pending} ${t.pendingShort}</span>` : '';
+      const openLabel = pending > 0 ? t.openPending : t.open;
       const div = document.createElement('div');
       div.className = 'history-item';
       div.innerHTML =
         `<div class="history-main">` +
-          `<span class="history-title">${escapeHtml(entry.title || entry.dateStr)}</span>` +
-          `<span class="history-meta">${escapeHtml(entry.dateStr)}${entry.payMode ? ' · ' + escapeHtml(entry.payMode) : ''} · ${entry.items.length} ${t.itemsWord} · ${t.totalWord} ₹${fmt(entry.total)}</span>` +
+          `<span class="history-title">${escapeHtml(entry.title || entry.dateStr)}${pendingPill}</span>` +
+          `<span class="history-meta">${escapeHtml(entry.dateStr)}${entry.payMode ? ' · ' + escapeHtml(entry.payMode) : ''} · ${(entry.items || []).length} ${t.itemsWord} · ${t.totalWord} ₹${fmt(eTotal)}</span>` +
         `</div>` +
         `<div class="history-btns">` +
-          `<button type="button" class="open-btn" data-id="${entry.id}">${t.open}</button>` +
+          `<button type="button" class="open-btn" data-id="${entry.id}">${openLabel}</button>` +
           `<button type="button" class="del-btn" data-id="${entry.id}">${t.del}</button>` +
         `</div>`;
       listEl.appendChild(div);
@@ -1366,9 +1626,13 @@
 
     listEl.querySelectorAll('.open-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const entry = loadHistory().find(e => e.id === parseInt(btn.getAttribute('data-id'), 10));
+        const id = parseInt(btn.getAttribute('data-id'), 10);
+        const entry = loadHistory().find(e => e.id === id);
         if (!entry) return;
-        items = entry.items.slice();
+        // Save any unsaved work on current bill before switching
+        if (items.length > 0 && activeHistoryId !== entry.id) saveToHistory(true);
+        items = (entry.items || []).map(it => ({ ...it }));
+        activeHistoryId = entry.id;
         billTitleInput.value = entry.title || '';
         billDateInput.value = entry.isoDate || todayISO();
         budgetInput.value = entry.budget || '';
@@ -1376,14 +1640,23 @@
           payMode = entry.payMode;
           $('payChips').querySelectorAll('.pay-chip').forEach(b => b.classList.toggle('active', b.getAttribute('data-pay') === payMode));
         }
+        exitEditMode();
         saveDraft(); render();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const firstPending = $('itemsBody').querySelector('.quick-price-input');
+        if (firstPending){
+          $('receiptShell').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          setTimeout(() => firstPending.focus(), 350);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       });
     });
     listEl.querySelectorAll('.del-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = parseInt(btn.getAttribute('data-id'), 10);
+        if (activeHistoryId === id) activeHistoryId = null;
         saveHistory(loadHistory().filter(e => e.id !== id));
+        updateSavedBanner();
         renderHistory();
       });
     });
@@ -1396,7 +1669,7 @@
     if (!list.length) return;
     const rows = [['Date','Title','Payment','Item','Qty','Unit','Price']];
     list.forEach(e => (e.items || []).forEach(it => {
-      rows.push([e.isoDate || e.dateStr, e.title || '', e.payMode || '', it.name, it.qty, it.unit, it.price]);
+      rows.push([e.isoDate || e.dateStr, e.title || '', e.payMode || '', it.name, it.qty, it.unit, hasPrice(it) ? it.price : '']);
     }));
     const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
     const a = document.createElement('a');
@@ -1406,7 +1679,7 @@
   });
 
   $('backupBtn').addEventListener('click', () => {
-    const data = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), history: loadHistory() }, null, 2);
+    const data = JSON.stringify({ version: 3, exportedAt: new Date().toISOString(), history: loadHistory() }, null, 2);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
     a.download = 'hisab-backup-' + todayISO() + '.json'; a.click();
@@ -1433,9 +1706,8 @@
     e.target.value = '';
   });
 
-  // Init
-  billDateInput.value = todayISO();
-  loadDraft();
+  // Init: always start a fresh new bill with today's date
+  archiveStaleDraftAndStartFresh();
   applyTheme();
   applyLang();
 })();
